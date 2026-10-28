@@ -31,7 +31,7 @@
  */
 new Module:g_moduleimpulse;
 
-new g_impulseUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_impulseUpgradeConfigCache;
 
 new Handle:g_hPlayerIsImpulsed[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -41,27 +41,27 @@ new Handle:g_hPlayerIsImpulsed[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 impulse_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "impulse");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Impulse");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to move faster when shooting");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "impulse");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Impulse");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to move faster when shooting");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
     
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 6;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 6;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_moduleimpulse = ModuleMgr_Register(moduledata);
@@ -126,21 +126,21 @@ public KvCache:impulseModule_ConfigCache(Handle:kv, sectionindex, const String:s
     // Read Upgrade config
     if(StrEqual(sectionname, "impulse"))
     {
-        g_impulseUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_impulseUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_impulseUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_impulseUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_impulseUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_impulseUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
-        g_impulseUpgradeConfigCache[UpgradeConfig_Interval] = KvGetFloat(kv, "interval");
+        g_impulseUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_impulseUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_impulseUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_impulseUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_impulseUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_impulseUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
+        g_impulseUpgradeConfigCache.UpgradeConfig_Interval = KvGetFloat(kv, "interval");
 
-        if(g_impulseUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_impulseUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_moduleimpulse);
 
-        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_TeamLock, g_impulseUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_MaxLevel, g_impulseUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_Cost, g_impulseUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_iCost, g_impulseUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_TeamLock, g_impulseUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_MaxLevel, g_impulseUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_Cost, g_impulseUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduleimpulse, ModuleData_iCost, g_impulseUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduleimpulse);
@@ -245,14 +245,14 @@ public impulse_PlayerDeath(victim, attacker, const String:weapon[], bool:headsho
 public impulse_WeaponFire(client, const String:weapon[])
 {
     if(IsValidPlayer(client)&&g_hPlayerIsImpulsed[client]==INVALID_HANDLE)
-        if(GetClientTeam(client)!=g_impulseUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(client)!=g_impulseUpgradeConfigCache.UpgradeConfig_TeamLock)
         {
             new level=GetPlayerUpgradeLevel(client,g_moduleimpulse);
             if(level>0)
             {
-                new Float:amount=GetModifiedSpeed(client)+(level*g_impulseUpgradeConfigCache[UpgradeConfig_Percent]);
+                new Float:amount=GetModifiedSpeed(client)+(level*g_impulseUpgradeConfigCache.UpgradeConfig_Percent);
                 SetEntPropFloat(client, Prop_Data, "m_flLaggedMovementValue", amount);
-                g_hPlayerIsImpulsed[client]=CreateTimer(g_impulseUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnImpulseStop,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                g_hPlayerIsImpulsed[client]=CreateTimer(g_impulseUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnImpulseStop,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
             }
         }
 }
@@ -286,7 +286,7 @@ public Action:Timer_OnImpulseStop(Handle:timer,any:client)
 public impulse_StopImpulse(client)
 {
     if(IsValidPlayer(client))
-        if(GetClientTeam(client)!=g_impulseUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(client)!=g_impulseUpgradeConfigCache.UpgradeConfig_TeamLock)
             SetEntPropFloat(client, Prop_Data, "m_flLaggedMovementValue", GetModifiedSpeed(client));
 
     if(g_hPlayerIsImpulsed[client]!=INVALID_HANDLE)

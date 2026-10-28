@@ -37,9 +37,9 @@ PurchaseUpgrade(client,Module:upgrade)
         if(!IsUpgradeInterlocked(client, upgrade))
         {
             new isbot=IsFakeClient(client);
-            if(g_CoreConfigCache[CoreConfig_bot_enable]||!g_CoreConfigCache[CoreConfig_bot_enable]&&!isbot)
+            if(g_CoreConfigCache.CoreConfig_bot_enable||!g_CoreConfigCache.CoreConfig_bot_enable&&!isbot)
             {
-                if(g_CoreConfigCache[CoreConfig_bot_control]&&isbot)
+                if(g_CoreConfigCache.CoreConfig_bot_control&&isbot)
                 {
                     new count=CountHumans();
                     if(!count)
@@ -59,8 +59,8 @@ PurchaseUpgrade(client,Module:upgrade)
                         SetCredits(client,-cost,false);
                         TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Successfully purchase upgrade", translatedname, level+1);
                         LogMgr_Print(g_moduleCore, LogType_Debug, "PurchaseUpgrade", "Client %d purchased upgrade %s at level %d", client, name, level+1);
-                        if(!StrEqual(g_CoreConfigCache[CoreConfig_sound_purchase], "off", false))
-                            FakeClientCommandEx(client,"play %s", g_CoreConfigCache[CoreConfig_sound_purchase]);
+                        if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_purchase, "off", false))
+                            FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_purchase);
 
                         // Call forward
                         new any:eventdata[2][1];
@@ -80,8 +80,8 @@ PurchaseUpgrade(client,Module:upgrade)
                     LogMgr_Print(g_moduleCore, LogType_Debug, "PurchaseUpgrade", "Client %d is at maxlevel for upgrade %s", client, name);
                 }
 
-                if(!StrEqual(g_CoreConfigCache[CoreConfig_sound_error], "off", false))
-                    FakeClientCommandEx(client,"play %s", g_CoreConfigCache[CoreConfig_sound_error]);
+                if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_error, "off", false))
+                    FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_error);
                 return -1;
             }
             else
@@ -89,6 +89,8 @@ PurchaseUpgrade(client,Module:upgrade)
         }
         else
         {
+            decl String:name[MM_DATA_FULLNAME];
+            ModuleMgr_ReadString(upgrade, ModuleData_FullName, name, sizeof(name));
             TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Upgrade is interlocked");
             LogMgr_Print(g_moduleCore, LogType_Debug, "PurchaseUpgrade", "Client %d tried to buy interlocked upgrade %s", client, name);
         }
@@ -104,9 +106,9 @@ SellUpgrade(client,Module:upgrade)
     if(IsValidPlayer(client))
     {
         new isbot=IsFakeClient(client);
-        if(g_CoreConfigCache[CoreConfig_bot_enable]||!g_CoreConfigCache[CoreConfig_bot_enable]&&!isbot)
+        if(g_CoreConfigCache.CoreConfig_bot_enable||!g_CoreConfigCache.CoreConfig_bot_enable&&!isbot)
         {
-            if(g_CoreConfigCache[CoreConfig_bot_control]&&isbot)
+            if(g_CoreConfigCache.CoreConfig_bot_control&&isbot)
             {
                 new count=CountHumans();
                 if(!count)
@@ -119,13 +121,13 @@ SellUpgrade(client,Module:upgrade)
             if(level>0)
             {
                 new cost=GetUpgradeConfigCost(upgrade)+((level-1)*GetUpgradeConfigiCost(upgrade));
-                new refund=RoundToNearest(cost*g_CoreConfigCache[CoreConfig_save_percent]);
+                new refund=RoundToNearest(cost*g_CoreConfigCache.CoreConfig_save_percent);
                 SetCredits(client,refund,true);
                 SetPlayerUpgradeLevel(client,upgrade,level-1);
                 TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Sell upgrade", translatedname, level, refund);
                 LogMgr_Print(g_moduleCore, LogType_Debug, "SellUpgrade", "Client %d sold upgrade %s level %d", client, name, level);
-                if(!StrEqual(g_CoreConfigCache[CoreConfig_sound_sell], "off", false))
-                    FakeClientCommandEx(client,"play %s", g_CoreConfigCache[CoreConfig_sound_sell]);
+                if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_sell, "off", false))
+                    FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_sell);
 
                 // Call forward
                 new any:eventdata[2][1];
@@ -153,9 +155,9 @@ BotBuyRandomUpgrade(client)
     if(IsValidPlayer(client))
     {
         new isbot=IsFakeClient(client);
-        if(g_CoreConfigCache[CoreConfig_bot_enable]&&isbot==1)
+        if(g_CoreConfigCache.CoreConfig_bot_enable&&isbot==1)
         {
-            if(g_CoreConfigCache[CoreConfig_bot_control])
+            if(g_CoreConfigCache.CoreConfig_bot_control)
             {
                 new count=CountHumans();
                 if(!count)

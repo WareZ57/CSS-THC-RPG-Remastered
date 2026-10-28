@@ -42,10 +42,19 @@
 /**
  * All data stored for each config file.
  */
-enum ConfigData
+/**
+ * Keys of the ConfigData fields, for the generic readers and writers.
+ */
+enum ConfigDataKey
 {
-    Function:ConfigData_ReloadFunc,         /** This function is called when the config should be reloaded. */
-    String:ConfigData_Path[CM_DATA_PATH]    /** The path relative to the sourcemod/ folder to the config file. */
+    ConfigData_ReloadFunc,
+    ConfigData_Path
+}
+
+enum struct ConfigData
+{
+    Function ConfigData_ReloadFunc; /** This function is called when the config should be reloaded. */
+    char ConfigData_Path[CM_DATA_PATH]; /** The path relative to the sourcemod/ folder to the config file. */
 }
 
 /**
@@ -88,7 +97,7 @@ enum KvCache
 /**
  * Dummy array used as a way to count the cells required to store module event data.
  */
-stock g_DummyConfigData[ConfigData];
+ConfigData g_DummyConfigData;
 
 /**
  * Defines the block of data in the module data arrays that contains config path data.
@@ -138,10 +147,10 @@ stock ConfigMgr_OnModuleRegister(Handle:adtModule)
 {
     // Push the config data arrays for a module.
     // This is being pushed into our allocated space for config path data.
-    new moduleconfigs[ConfigData];
-    moduleconfigs[ConfigData_ReloadFunc] = INVALID_FUNCTION; // Initialize to INVALID_FUNCTION.
+    ConfigData moduleconfigs;
+    moduleconfigs.ConfigData_ReloadFunc = INVALID_FUNCTION; // Initialize to INVALID_FUNCTION.
     for (new pindex = 0; pindex < CM_MODULE_MAX_CONFIGS; pindex++)
-        PushArrayArray(adtModule, moduleconfigs[0], sizeof(moduleconfigs));
+        PushArrayArray(adtModule, moduleconfigs, sizeof(moduleconfigs));
 }
 
 /**
@@ -223,7 +232,7 @@ stock ConfigRegistrationResults:ConfigMgr_Register(Module:module, const String:c
     }
     
     // Write the config data to the module data arrays.
-    ConfigMgr_WriteCell(module, configindex, ConfigData_ReloadFunc, GetFunctionByName(GetMyHandle(), configreloadfunc));
+    ConfigMgr_WriteReloadFunc(module, configindex, GetFunctionByName(GetMyHandle(), configreloadfunc));
     ConfigMgr_WriteString(module, configindex, ConfigData_Path, CM_DATA_PATH, configpath);
     
     return RegResult_Success;
@@ -399,20 +408,14 @@ stock Handle:ConfigMgr_CacheFile(Module:module, configindex, maxlen, &count = 0)
  */
 stock ConfigMgr_ReloadConfigs(Module:module)
 {
-    new Function:reloadfuncs[CM_MODULE_MAX_CONFIGS];
-    new String:configpaths[CM_MODULE_MAX_CONFIGS][CM_DATA_PATH];
-    
-    // Get the config data for this module into arrays.
-    ConfigMgr_ReadCells(module, ConfigData_ReloadFunc, reloadfuncs);
-    ConfigMgr_ReadStrings(module, ConfigData_Path, configpaths, CM_DATA_PATH);
-    
     // Call the reload func stored in the module's config data for each of its config files.
     for (new configindex = 0; configindex < CM_MODULE_MAX_CONFIGS; configindex++)
     {
-        if (reloadfuncs[configindex] == INVALID_FUNCTION)
+        new Function:reloadfunc = ConfigMgr_ReadReloadFunc(module, configindex);
+        if (reloadfunc == INVALID_FUNCTION)
             continue;
         
-        Call_StartFunction(GetMyHandle(), reloadfuncs[configindex]);
+        Call_StartFunction(GetMyHandle(), reloadfunc);
         Call_PushCell(configindex);
         Call_Finish();
     }
@@ -427,13 +430,10 @@ stock ConfigMgr_ReloadConfigs(Module:module)
  */
 stock ConfigMgr_FindNextIndex(Module:module)
 {
-    new Function:reloadfuncs[CM_MODULE_MAX_CONFIGS];
-    ConfigMgr_ReadCells(module, ConfigData_ReloadFunc, reloadfuncs);
-    
     // Loop through each config path index.
-    for (new cpindex = 0; cpindex < sizeof(reloadfuncs); cpindex++)
+    for (new cpindex = 0; cpindex < CM_MODULE_MAX_CONFIGS; cpindex++)
     {
-        if (reloadfuncs[cpindex] == INVALID_FUNCTION)
+        if (ConfigMgr_ReadReloadFunc(module, cpindex) == INVALID_FUNCTION)
             return cpindex;
     }
     
@@ -470,42 +470,40 @@ stock ConfigMgr_PathToIndex(Module:module, const String:configpath[])
  * @param configindex   Index of the module's config file. See CM_CONFIGINDEX_* defines.
  * @param configdata    Output array for all config data.  See enum ConfigData.
  */
-stock ConfigMgr_ReadAll(Module:module, configindex, configdata[ConfigData])
+stock ConfigMgr_ReadAll(Module:module, configindex, ConfigData configdata)
 {
-    GetArrayArray(ModuleMgr_GetModuleArray(module), CONFIG_DATA(configindex), configdata[0], sizeof(configdata));
+    GetArrayArray(ModuleMgr_GetModuleArray(module), CONFIG_DATA(configindex), configdata, sizeof(configdata));
 }
 
 /**
- * Module config data reader for any data type except strings.
+ * Reads the function called when a module's config file must be reloaded.
+ * (Function values can't go through the generic any-typed readers any more.)
  * 
- * @param module        The module whose config cell data to read.
+ * @param module        The module whose config data to read.
  * @param configindex   Index of the module's config file. See CM_CONFIGINDEX_* defines.
- * @param data          The data to get the value of.  See enum ConfigData.
  * 
- * @return          The value of the desired module config data.
+ * @return              The reload function, INVALID_FUNCTION if this config index is free.
  */
-stock ConfigMgr_ReadCell(Module:module, configindex, ConfigData:data)
+stock Function:ConfigMgr_ReadReloadFunc(Module:module, configindex)
 {
-    new configdata[ConfigData];
+    ConfigData configdata;
     ConfigMgr_ReadAll(module, configindex, configdata);
-    
-    // Return the value.
-    return _:configdata[data];
+    return configdata.ConfigData_ReloadFunc;
 }
 
 /**
- * Module config data reader for reading all non-string-typed values for every config index.
- * The size of the array is equal to CM_MODULE_MAX_CONFIGS.
+ * Writes the function called when a module's config file must be reloaded.
  * 
- * @param module    The module whose config string data to read.
- * @param data      The data to get the values of.  See enum ConfigData.
- * @param output    Output array for the data read.
+ * @param module        The module whose config data to write.
+ * @param configindex   Index of the module's config file. See CM_CONFIGINDEX_* defines.
+ * @param func          The reload function.
  */
-stock ConfigMgr_ReadCells(Module:module, ConfigData:data, any:output[CM_MODULE_MAX_CONFIGS])
+stock ConfigMgr_WriteReloadFunc(Module:module, configindex, Function:func)
 {
-    // Loop through each config index.
-    for (new configindex = 0; configindex < CM_MODULE_MAX_CONFIGS; configindex++)
-        output[configindex] = ConfigMgr_ReadCell(module, configindex, data);
+    ConfigData configdata;
+    ConfigMgr_ReadAll(module, configindex, configdata);
+    configdata.ConfigData_ReloadFunc = func;
+    ConfigMgr_WriteAll(module, configindex, configdata);
 }
 
 /**
@@ -517,13 +515,15 @@ stock ConfigMgr_ReadCells(Module:module, ConfigData:data, any:output[CM_MODULE_M
  * @param output        Output variable for the data read.
  * @param maxlen        The max length of the output string.
  */
-stock ConfigMgr_ReadString(Module:module, configindex, ConfigData:data, String:output[], maxlen)
+stock ConfigMgr_ReadString(Module:module, configindex, ConfigDataKey:data, String:output[], maxlen)
 {
-    new configdata[ConfigData];
+    ConfigData configdata;
     ConfigMgr_ReadAll(module, configindex, configdata);
     
-    // Copy full name to output
-    strcopy(output, maxlen, String:configdata[data]);
+    // Copy the path to output
+    if (data != ConfigData_Path)
+        ThrowError("[Config Manager] Config data %d is not a string.", data);
+    strcopy(output, maxlen, configdata.ConfigData_Path);
 }
 
 /**
@@ -535,7 +535,7 @@ stock ConfigMgr_ReadString(Module:module, configindex, ConfigData:data, String:o
  * @param output    Output string array for the data read.
  * @param maxlen    The max length of the output array strings.
  */
-stock ConfigMgr_ReadStrings(Module:module, ConfigData:data, String:output[CM_MODULE_MAX_CONFIGS][], maxlen)
+stock ConfigMgr_ReadStrings(Module:module, ConfigDataKey:data, String:output[CM_MODULE_MAX_CONFIGS][], maxlen)
 {
     // Loop through each config index.
     for (new configindex = 0; configindex < sizeof(output); configindex++)
@@ -549,30 +549,9 @@ stock ConfigMgr_ReadStrings(Module:module, ConfigData:data, String:output[CM_MOD
  * @param configindex   Index of the module's config file. See CM_CONFIGINDEX_* defines.
  * @param configdata    New config data to replace the old config data.  See enum ConfigData.
  */
-stock ConfigMgr_WriteAll(Module:module, configindex, configdata[ConfigData])
+stock ConfigMgr_WriteAll(Module:module, configindex, ConfigData configdata)
 {
-    SetArrayArray(ModuleMgr_GetModuleArray(module), CONFIG_DATA(configindex), configdata[0], sizeof(configdata));
-}
-
-/**
- * Module config data writer that writes a specified non-string data value.
- * 
- * @param module        The module whose config cell data to write.
- * @param configindex   Index of the module's config file. See CM_CONFIGINDEX_* defines.
- * @param data          Data to write new value to.  See enum ConfigData.
- * @param value         Any cell value to write as the new data.
- */
-stock ConfigMgr_WriteCell(Module:module, configindex, ConfigData:data, any:value)
-{
-    // Read all the module's config data.
-    new configdata[ConfigData];
-    ConfigMgr_ReadAll(module, configindex, configdata);
-    
-    // Change the value of the specified module config data.
-    configdata[data] = value;
-    
-    // Overwrite the old array with the modified one.
-    ConfigMgr_WriteAll(module, configindex, configdata);
+    SetArrayArray(ModuleMgr_GetModuleArray(module), CONFIG_DATA(configindex), configdata, sizeof(configdata));
 }
 
 /**
@@ -584,14 +563,16 @@ stock ConfigMgr_WriteCell(Module:module, configindex, ConfigData:data, any:value
  * @param maxlen        The max length of the data value.  See enum ConfigData.
  * @param value         A string to write as the new data value.
  */
-stock ConfigMgr_WriteString(Module:module, configindex, ConfigData:data, maxlen, const String:value[])
+stock ConfigMgr_WriteString(Module:module, configindex, ConfigDataKey:data, maxlen, const String:value[])
 {
     // Read all the module's config data.
-    new configdata[ConfigData];
+    ConfigData configdata;
     ConfigMgr_ReadAll(module, configindex, configdata);
     
     // Change the value of the specified module config data.
-    strcopy(String:configdata[data], maxlen, value);
+    if (data != ConfigData_Path)
+        ThrowError("[Config Manager] Config data %d is not a string.", data);
+    strcopy(configdata.ConfigData_Path, maxlen, value);
     
     // Overwrite the old array with the modified one.
     ConfigMgr_WriteAll(module, configindex, configdata);

@@ -38,15 +38,15 @@ new bool:pluginisending=false;
 Core_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
 
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = true;
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Core");
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "core");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Plugins Core Management");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = true;
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Core");
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "core");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Plugins Core Management");
     // End the last one with INVALID_MODULE.
-    moduledata[ModuleData_Dependencies][0] = INVALID_MODULE;
+    moduledata.ModuleData_Dependencies[0] = INVALID_MODULE;
 
     // Send this array of data to the module manager.
     g_moduleCore = ModuleMgr_Register(moduledata);
@@ -117,42 +117,42 @@ public KvCache:CoreModule_ConfigCache(Handle:kv, sectionindex, const String:sect
     // Read Core config
     if(StrEqual(sectionname, "core"))
     {
-        KvGetString(kv, "admin_flags", g_CoreConfigCache[CoreConfig_admin_flags], sizeof(g_CoreConfigCache[CoreConfig_admin_flags]));
-        KvGetString(kv, "vip_flags", g_CoreConfigCache[CoreConfig_vip_flags], sizeof(g_CoreConfigCache[CoreConfig_vip_flags]));
-        g_CoreConfigCache[CoreConfig_bot_enable] = KvGetNum(kv, "bot_enable");
-        g_CoreConfigCache[CoreConfig_bot_control] = KvGetNum(kv, "bot_control");
-        g_CoreConfigCache[CoreConfig_bot_maxlevel] = KvGetNum(kv, "bot_maxlevel");
-        g_CoreConfigCache[CoreConfig_exp_max] = KvGetNum(kv, "exp_max");
-        g_CoreConfigCache[CoreConfig_exp_start] = KvGetNum(kv, "exp_start");
-        g_CoreConfigCache[CoreConfig_exp_inc] = KvGetNum(kv, "exp_inc");
-        g_CoreConfigCache[CoreConfig_exp_kill] = KvGetNum(kv, "exp_kill");
-        g_CoreConfigCache[CoreConfig_exp_headshot] = KvGetNum(kv, "exp_headshot");
-        g_CoreConfigCache[CoreConfig_exp_damage] = KvGetFloat(kv, "exp_damage");
-        g_CoreConfigCache[CoreConfig_exp_knifedmg] = KvGetFloat(kv, "exp_knifedmg");
-        g_CoreConfigCache[CoreConfig_exp_objectives] = KvGetNum(kv, "exp_objectives");
-        g_CoreConfigCache[CoreConfig_exp_mode] = KvGetNum(kv, "exp_mode");
-        g_CoreConfigCache[CoreConfig_exp_teamwin] = KvGetFloat(kv, "exp_teamwin");
-        g_CoreConfigCache[CoreConfig_exp_bombplanted] = KvGetFloat(kv, "exp_bombplanted");
-        g_CoreConfigCache[CoreConfig_exp_bombdefused] = KvGetFloat(kv, "exp_bombdefused");
-        g_CoreConfigCache[CoreConfig_exp_bombexploded] = KvGetFloat(kv, "exp_bombexploded");
-        g_CoreConfigCache[CoreConfig_exp_hostage] = KvGetFloat(kv, "exp_hostage");
-        g_CoreConfigCache[CoreConfig_credits_inc] = KvGetNum(kv, "credits_inc");
-        g_CoreConfigCache[CoreConfig_credits_start] = KvGetNum(kv, "credits_start");
-        g_CoreConfigCache[CoreConfig_save_percent] = KvGetFloat(kv, "save_percent");
-        g_CoreConfigCache[CoreConfig_advert] = KvGetNum(kv, "advert");
-        g_CoreConfigCache[CoreConfig_announcements] = KvGetNum(kv, "announcements");
-        g_CoreConfigCache[CoreConfig_freeforall] = KvGetNum(kv, "freeforall");
-        g_CoreConfigCache[CoreConfig_maxspawnhp] = KvGetNum(kv, "maxspawnhp");
-        KvGetString(kv, "sound_error", g_CoreConfigCache[CoreConfig_sound_error], sizeof(g_CoreConfigCache[CoreConfig_sound_error]));
-        KvGetString(kv, "sound_reset", g_CoreConfigCache[CoreConfig_sound_reset], sizeof(g_CoreConfigCache[CoreConfig_sound_reset]));
-        KvGetString(kv, "sound_purchase", g_CoreConfigCache[CoreConfig_sound_purchase], sizeof(g_CoreConfigCache[CoreConfig_sound_purchase]));
-        KvGetString(kv, "sound_sell", g_CoreConfigCache[CoreConfig_sound_sell], sizeof(g_CoreConfigCache[CoreConfig_sound_sell]));
+        KvGetString(kv, "admin_flags", g_CoreConfigCache.CoreConfig_admin_flags, sizeof(g_CoreConfigCache.CoreConfig_admin_flags));
+        KvGetString(kv, "vip_flags", g_CoreConfigCache.CoreConfig_vip_flags, sizeof(g_CoreConfigCache.CoreConfig_vip_flags));
+        g_CoreConfigCache.CoreConfig_bot_enable = KvGetNum(kv, "bot_enable");
+        g_CoreConfigCache.CoreConfig_bot_control = KvGetNum(kv, "bot_control");
+        g_CoreConfigCache.CoreConfig_bot_maxlevel = KvGetNum(kv, "bot_maxlevel");
+        g_CoreConfigCache.CoreConfig_exp_max = KvGetNum(kv, "exp_max");
+        g_CoreConfigCache.CoreConfig_exp_start = KvGetNum(kv, "exp_start");
+        g_CoreConfigCache.CoreConfig_exp_inc = KvGetNum(kv, "exp_inc");
+        g_CoreConfigCache.CoreConfig_exp_kill = KvGetNum(kv, "exp_kill");
+        g_CoreConfigCache.CoreConfig_exp_headshot = KvGetNum(kv, "exp_headshot");
+        g_CoreConfigCache.CoreConfig_exp_damage = KvGetFloat(kv, "exp_damage");
+        g_CoreConfigCache.CoreConfig_exp_knifedmg = KvGetFloat(kv, "exp_knifedmg");
+        g_CoreConfigCache.CoreConfig_exp_objectives = KvGetNum(kv, "exp_objectives");
+        g_CoreConfigCache.CoreConfig_exp_mode = KvGetNum(kv, "exp_mode");
+        g_CoreConfigCache.CoreConfig_exp_teamwin = KvGetFloat(kv, "exp_teamwin");
+        g_CoreConfigCache.CoreConfig_exp_bombplanted = KvGetFloat(kv, "exp_bombplanted");
+        g_CoreConfigCache.CoreConfig_exp_bombdefused = KvGetFloat(kv, "exp_bombdefused");
+        g_CoreConfigCache.CoreConfig_exp_bombexploded = KvGetFloat(kv, "exp_bombexploded");
+        g_CoreConfigCache.CoreConfig_exp_hostage = KvGetFloat(kv, "exp_hostage");
+        g_CoreConfigCache.CoreConfig_credits_inc = KvGetNum(kv, "credits_inc");
+        g_CoreConfigCache.CoreConfig_credits_start = KvGetNum(kv, "credits_start");
+        g_CoreConfigCache.CoreConfig_save_percent = KvGetFloat(kv, "save_percent");
+        g_CoreConfigCache.CoreConfig_advert = KvGetNum(kv, "advert");
+        g_CoreConfigCache.CoreConfig_announcements = KvGetNum(kv, "announcements");
+        g_CoreConfigCache.CoreConfig_freeforall = KvGetNum(kv, "freeforall");
+        g_CoreConfigCache.CoreConfig_maxspawnhp = KvGetNum(kv, "maxspawnhp");
+        KvGetString(kv, "sound_error", g_CoreConfigCache.CoreConfig_sound_error, sizeof(g_CoreConfigCache.CoreConfig_sound_error));
+        KvGetString(kv, "sound_reset", g_CoreConfigCache.CoreConfig_sound_reset, sizeof(g_CoreConfigCache.CoreConfig_sound_reset));
+        KvGetString(kv, "sound_purchase", g_CoreConfigCache.CoreConfig_sound_purchase, sizeof(g_CoreConfigCache.CoreConfig_sound_purchase));
+        KvGetString(kv, "sound_sell", g_CoreConfigCache.CoreConfig_sound_sell, sizeof(g_CoreConfigCache.CoreConfig_sound_sell));
     }
     else
         ModuleMgr_Disable(g_moduleCore);
 
-    if(g_CoreConfigCache[CoreConfig_exp_start]<=0)
-        g_CoreConfigCache[CoreConfig_exp_start] = g_CoreConfigCache[CoreConfig_exp_inc];
+    if(g_CoreConfigCache.CoreConfig_exp_start<=0)
+        g_CoreConfigCache.CoreConfig_exp_start = g_CoreConfigCache.CoreConfig_exp_inc;
 }
 #endif
 
@@ -293,7 +293,7 @@ public Core_RoundEnd(winner)
     new hurtxp;
 
     // give xp to winning team
-    if(g_CoreConfigCache[CoreConfig_exp_objectives])
+    if(g_CoreConfigCache.CoreConfig_exp_objectives)
         TeamWinXP(winner);
 
     // save clients hurt xp
@@ -337,7 +337,7 @@ public Core_PlayerTeam(client, team, oldteam, bool:disconnect)
                     SetHurtXP(client,0);
                 }
 
-        if(g_CoreConfigCache[CoreConfig_advert])
+        if(g_CoreConfigCache.CoreConfig_advert)
             TransMgr_PrintText(client, MsgFormat_None, MsgType_Chat, INVALID_MODULE, false, "Advert", PROJECT_VERSION);
     }
 }
@@ -375,13 +375,13 @@ public Core_PlayerHurt(victim, attacker, health, armor, const String:weapon[], d
 {
     if(AreValidPlayers(victim, attacker))
     {
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],0))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,0))
         {
             new amount;
             if(!StrEqual(weapon,"knife",false))
-                amount = RoundToNearest(dmg_health*g_CoreConfigCache[CoreConfig_exp_damage]);
+                amount = RoundToNearest(dmg_health*g_CoreConfigCache.CoreConfig_exp_damage);
             else
-                amount = RoundToNearest(dmg_health*g_CoreConfigCache[CoreConfig_exp_knifedmg]);
+                amount = RoundToNearest(dmg_health*g_CoreConfigCache.CoreConfig_exp_knifedmg);
 
             if(amount>0)
                 SetHurtXP(attacker,amount);
@@ -401,15 +401,15 @@ public Core_PlayerDeath(victim, attacker, const String:weapon[], bool:headshot)
 {
     if(AreValidPlayers(victim, attacker))
     {
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],0))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,0))
         {
-            new amount=RoundToNearest(PlayerLevelRatio(victim,attacker)*g_CoreConfigCache[CoreConfig_exp_kill]);
+            new amount=RoundToNearest(PlayerLevelRatio(victim,attacker)*g_CoreConfigCache.CoreConfig_exp_kill);
             if(headshot)
-                amount+=g_CoreConfigCache[CoreConfig_exp_headshot];
+                amount+=g_CoreConfigCache.CoreConfig_exp_headshot;
             amount+=GetHurtXP(attacker);
             if(amount>0)
             {
-                SetXP(attacker,amount,g_CoreConfigCache[CoreConfig_announcements]);
+                SetXP(attacker,amount,g_CoreConfigCache.CoreConfig_announcements);
                 SetHurtXP(attacker,0);
             }
 
@@ -431,11 +431,11 @@ public Core_PlayerDeath(victim, attacker, const String:weapon[], bool:headshot)
  */
 public Core_BombPlanted(planter)
 {
-    if(g_CoreConfigCache[CoreConfig_exp_objectives])
-        if(g_CoreConfigCache[CoreConfig_exp_mode]==0)
-            SetXP(planter,RoundToNearest(TeamRatio(CSS_TEAM_T)*GetClientFrags(planter)*g_CoreConfigCache[CoreConfig_exp_bombplanted]),g_CoreConfigCache[CoreConfig_announcements]);
+    if(g_CoreConfigCache.CoreConfig_exp_objectives)
+        if(g_CoreConfigCache.CoreConfig_exp_mode==0)
+            SetXP(planter,RoundToNearest(TeamRatio(CSS_TEAM_T)*GetClientFrags(planter)*g_CoreConfigCache.CoreConfig_exp_bombplanted),g_CoreConfigCache.CoreConfig_announcements);
         else
-            SetXP(planter,RoundToNearest(g_CoreConfigCache[CoreConfig_exp_bombplanted]),g_CoreConfigCache[CoreConfig_announcements]);
+            SetXP(planter,RoundToNearest(g_CoreConfigCache.CoreConfig_exp_bombplanted),g_CoreConfigCache.CoreConfig_announcements);
 }
 
 /**
@@ -445,12 +445,12 @@ public Core_BombPlanted(planter)
  */
 public Core_BombDefused(defuser)
 {
-    if(g_CoreConfigCache[CoreConfig_exp_objectives])
+    if(g_CoreConfigCache.CoreConfig_exp_objectives)
     {
-        if(g_CoreConfigCache[CoreConfig_exp_mode]==0)
-            SetXP(defuser,RoundToNearest(TeamRatio(CSS_TEAM_CT)*GetClientFrags(defuser)*g_CoreConfigCache[CoreConfig_exp_bombdefused]),g_CoreConfigCache[CoreConfig_announcements]);
+        if(g_CoreConfigCache.CoreConfig_exp_mode==0)
+            SetXP(defuser,RoundToNearest(TeamRatio(CSS_TEAM_CT)*GetClientFrags(defuser)*g_CoreConfigCache.CoreConfig_exp_bombdefused),g_CoreConfigCache.CoreConfig_announcements);
         else
-            SetXP(defuser,RoundToNearest(g_CoreConfigCache[CoreConfig_exp_bombdefused]),g_CoreConfigCache[CoreConfig_announcements]);
+            SetXP(defuser,RoundToNearest(g_CoreConfigCache.CoreConfig_exp_bombdefused),g_CoreConfigCache.CoreConfig_announcements);
     }
 }
 
@@ -461,12 +461,12 @@ public Core_BombDefused(defuser)
  */
 public Core_BombExploded(planter)
 {
-    if(g_CoreConfigCache[CoreConfig_exp_objectives])
+    if(g_CoreConfigCache.CoreConfig_exp_objectives)
     {
-        if(g_CoreConfigCache[CoreConfig_exp_mode]==0)
-            SetXP(planter,RoundToNearest(TeamRatio(CSS_TEAM_T)*GetClientFrags(planter)*g_CoreConfigCache[CoreConfig_exp_bombexploded]),g_CoreConfigCache[CoreConfig_announcements]);
+        if(g_CoreConfigCache.CoreConfig_exp_mode==0)
+            SetXP(planter,RoundToNearest(TeamRatio(CSS_TEAM_T)*GetClientFrags(planter)*g_CoreConfigCache.CoreConfig_exp_bombexploded),g_CoreConfigCache.CoreConfig_announcements);
         else
-            SetXP(planter,RoundToNearest(g_CoreConfigCache[CoreConfig_exp_bombexploded]),g_CoreConfigCache[CoreConfig_announcements]);
+            SetXP(planter,RoundToNearest(g_CoreConfigCache.CoreConfig_exp_bombexploded),g_CoreConfigCache.CoreConfig_announcements);
     }
 }
 
@@ -477,11 +477,11 @@ public Core_BombExploded(planter)
  */
 public Core_HostageRescued(rescuer)
 {
-    if(g_CoreConfigCache[CoreConfig_exp_objectives])
-        if(g_CoreConfigCache[CoreConfig_exp_mode]==0)
-            SetXP(rescuer,RoundToNearest(TeamRatio(CSS_TEAM_CT)*GetClientFrags(rescuer)*g_CoreConfigCache[CoreConfig_exp_hostage]),g_CoreConfigCache[CoreConfig_announcements]);
+    if(g_CoreConfigCache.CoreConfig_exp_objectives)
+        if(g_CoreConfigCache.CoreConfig_exp_mode==0)
+            SetXP(rescuer,RoundToNearest(TeamRatio(CSS_TEAM_CT)*GetClientFrags(rescuer)*g_CoreConfigCache.CoreConfig_exp_hostage),g_CoreConfigCache.CoreConfig_announcements);
         else
-            SetXP(rescuer,RoundToNearest(g_CoreConfigCache[CoreConfig_exp_hostage]),g_CoreConfigCache[CoreConfig_announcements]);
+            SetXP(rescuer,RoundToNearest(g_CoreConfigCache.CoreConfig_exp_hostage),g_CoreConfigCache.CoreConfig_announcements);
 }
 
 /**

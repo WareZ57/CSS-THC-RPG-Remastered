@@ -31,7 +31,7 @@
  */
 new Module:g_moduleposswap;
 
-new g_posswapUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_posswapUpgradeConfigCache;
 
 new Float:g_fPosswapPlayerLocation[MAXPLAYERS][3];
 
@@ -41,27 +41,27 @@ new Float:g_fPosswapPlayerLocation[MAXPLAYERS][3];
 posswap_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "posswap");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "PositionSwap");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the chance to swap position with your attacker");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "posswap");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "PositionSwap");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the chance to swap position with your attacker");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 20;
-    moduledata[ModuleData_iCost] = 15;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 20;
+    moduledata.ModuleData_iCost = 15;
 
     // Send this array of data to the module manager.
     g_moduleposswap = ModuleMgr_Register(moduledata);
@@ -117,18 +117,18 @@ public KvCache:posswapModule_ConfigCache(Handle:kv, sectionindex, const String:s
     // Read Upgrade config
     if(StrEqual(sectionname, "positionswap"))
     {
-        g_posswapUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_posswapUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_posswapUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_posswapUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_posswapUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
+        g_posswapUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_posswapUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_posswapUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_posswapUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_posswapUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
 
-        if(g_posswapUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_posswapUpgradeConfigCache.UpgradeConfig_Disable==1)
           ModuleMgr_Disable(g_moduleposswap);
 
-        ModuleMgr_WriteCell(g_moduleposswap, ModuleData_MaxLevel, g_posswapUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduleposswap, ModuleData_Cost, g_posswapUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduleposswap, ModuleData_iCost, g_posswapUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduleposswap, ModuleData_MaxLevel, g_posswapUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduleposswap, ModuleData_Cost, g_posswapUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduleposswap, ModuleData_iCost, g_posswapUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduleposswap);
@@ -161,11 +161,11 @@ public posswap_PlayerHurt(victim, attacker, health, armor, const String:weapon[]
 {
     if(AreValidPlayers(victim,attacker))
     {
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_posswapUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_posswapUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(victim,g_moduleposswap);
             if(level>0)
-                if(GetChance(level,g_posswapUpgradeConfigCache[UpgradeConfig_MaxLevel]))
+                if(GetChance(level,g_posswapUpgradeConfigCache.UpgradeConfig_MaxLevel))
                 {
                     // Get the victims position
                     GetClientAbsOrigin(victim, g_fPosswapPlayerLocation[victim]);

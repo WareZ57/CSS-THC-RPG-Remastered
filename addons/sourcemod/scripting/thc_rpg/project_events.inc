@@ -113,7 +113,7 @@ enum EventDataTypes
 stock any:g_CommonEventData1[][] = {{0}};
 
 // If you are using g_CommonEventData1, then the next parameter should be this.  This indicates you are passing no data.
-stock EventDataTypes:g_CommonDataType1[] = {};
+stock EventDataTypes:g_CommonDataType1[1];  // no data (numValues 0): the content is never read
 
 // This indicates that you are passing a single cell into an event.  Common for events that only pass a client index.
 stock EventDataTypes:g_CommonDataType2[] = {DataType_Cell};
@@ -212,7 +212,7 @@ public OnClientAuthorized(client, const String:auth[])
     // Forward event to all modules.
     new any:eventdata[2][64];
     eventdata[0][0] = client;
-    strcopy(eventdata[1], sizeof(eventdata[]), auth);
+    Project_StringToCells(eventdata[1], sizeof(eventdata[]), auth);
     
     EventMgr_Forward(g_EvOnClientAuthorized, eventdata, sizeof(eventdata), sizeof(eventdata[]), g_CommonDataType5);
 }
@@ -481,7 +481,9 @@ public GameEvent_PlayerHurt(Handle:event, const String:name[], bool:dontBroadcas
     eventdata[1][0] = GetClientOfUserId(GetEventInt(event, "attacker"));
     eventdata[2][0] = GetEventInt(event, "health");
     eventdata[3][0] = GetEventInt(event, "armor");
-    GetEventString(event, "weapon", eventdata[4], sizeof(eventdata[]));
+    decl String:weapon[32];
+    GetEventString(event, "weapon", weapon, sizeof(weapon));
+    Project_StringToCells(eventdata[4], sizeof(eventdata[]), weapon);
     eventdata[5][0] = GetEventInt(event, "dmg_health");
     eventdata[6][0] = GetEventInt(event, "dmg_armor");
     eventdata[7][0] = GetEventInt(event, "hitgroup");
@@ -505,7 +507,9 @@ public GameEvent_PlayerDeath(Handle:event, const String:name[], bool:dontBroadca
     
     eventdata[0][0] = GetClientOfUserId(GetEventInt(event, "userid"));
     eventdata[1][0] = GetClientOfUserId(GetEventInt(event, "attacker"));
-    GetEventString(event, "weapon", eventdata[2], sizeof(eventdata[]));
+    decl String:weapon[32];
+    GetEventString(event, "weapon", weapon, sizeof(weapon));
+    Project_StringToCells(eventdata[2], sizeof(eventdata[]), weapon);
     eventdata[3][0] = GetEventInt(event, "headshot");
     
     EventMgr_Forward(g_EvPlayerDeath, eventdata, sizeof(eventdata), sizeof(eventdata[]), eventdatatypes);
@@ -543,7 +547,9 @@ public GameEvent_WeaponFire(Handle:event, const String:name[], bool:dontBroadcas
     new any:eventdata[sizeof(eventdatatypes)][32];
     
     eventdata[0][0] = GetClientOfUserId(GetEventInt(event, "userid"));
-    GetEventString(event, "weapon", eventdata[1], sizeof(eventdata[]));
+    decl String:weapon[32];
+    GetEventString(event, "weapon", weapon, sizeof(weapon));
+    Project_StringToCells(eventdata[1], sizeof(eventdata[]), weapon);
     
     EventMgr_Forward(g_EvWeaponFire, eventdata, sizeof(eventdata), sizeof(eventdata[]), eventdatatypes);
     

@@ -31,7 +31,7 @@
  */
 new Module:g_moduledamage;
 
-new g_damageUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_damageUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -39,27 +39,27 @@ new g_damageUpgradeConfigCache[UpgradeConfigs];
 damage_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "damage");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Damage+");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to give extra damage to your opponent");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "damage");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Damage+");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to give extra damage to your opponent");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 5;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 5;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_moduledamage = ModuleMgr_Register(moduledata);
@@ -115,21 +115,21 @@ public KvCache:damageModule_ConfigCache(Handle:kv, sectionindex, const String:se
     // Read Upgrade config
     if(StrEqual(sectionname, "damage"))
     {
-        g_damageUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_damageUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_damageUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_damageUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_damageUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_damageUpgradeConfigCache[UpgradeConfig_Mode] = KvGetNum(kv, "mode");
-        g_damageUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
+        g_damageUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_damageUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_damageUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_damageUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_damageUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_damageUpgradeConfigCache.UpgradeConfig_Mode = KvGetNum(kv, "mode");
+        g_damageUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
 
-        if(g_damageUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_damageUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_moduledamage);
 
-        ModuleMgr_WriteCell(g_moduledamage, ModuleData_TeamLock, g_damageUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_moduledamage, ModuleData_MaxLevel, g_damageUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduledamage, ModuleData_Cost, g_damageUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduledamage, ModuleData_iCost, g_damageUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduledamage, ModuleData_TeamLock, g_damageUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_moduledamage, ModuleData_MaxLevel, g_damageUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduledamage, ModuleData_Cost, g_damageUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduledamage, ModuleData_iCost, g_damageUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduledamage);
@@ -161,16 +161,16 @@ public damage_OnMapStart()
 public damage_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker))
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_damageUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_damageUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(attacker,g_moduledamage);
             if(level>0)
             {
                 new amount=health;
-                if(g_damageUpgradeConfigCache[UpgradeConfig_Mode]==1)
-                    amount-=RoundToNearest(level*g_damageUpgradeConfigCache[UpgradeConfig_Percent]);
+                if(g_damageUpgradeConfigCache.UpgradeConfig_Mode==1)
+                    amount-=RoundToNearest(level*g_damageUpgradeConfigCache.UpgradeConfig_Percent);
                 else
-                    amount-=RoundToNearest(dmg_health*level*g_damageUpgradeConfigCache[UpgradeConfig_Percent]);
+                    amount-=RoundToNearest(dmg_health*level*g_damageUpgradeConfigCache.UpgradeConfig_Percent);
                 if(amount<1)
                     amount=0;
                 SetEntityHealth(victim, amount);

@@ -31,7 +31,7 @@
  */
 // IS DEFINED IN PROJECT.INC
 
-new g_frostpUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_frostpUpgradeConfigCache;
 
 new Handle:g_hFrostpPlayerIsFrozen[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -41,28 +41,28 @@ new Handle:g_hFrostpPlayerIsFrozen[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 frostp_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "frostp");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "FrostPistol");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to freeze enemies by shooting them with a pistol");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "frostp");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "FrostPistol");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to freeze enemies by shooting them with a pistol");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = g_modulefirep;
     interlocks[1] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 10;
-    moduledata[ModuleData_Cost] = 20;
-    moduledata[ModuleData_iCost] = 15;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 10;
+    moduledata.ModuleData_Cost = 20;
+    moduledata.ModuleData_iCost = 15;
 
     // Send this array of data to the module manager.
     g_modulefrostp = ModuleMgr_Register(moduledata);
@@ -124,23 +124,23 @@ public KvCache:frostpModule_ConfigCache(Handle:kv, sectionindex, const String:se
     // Read Upgrade config
     if(StrEqual(sectionname, "frostpistol"))
     {
-        g_frostpUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_frostpUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_frostpUpgradeConfigCache[UpgradeConfig_Effects] = KvGetNum(kv, "effects");
-        g_frostpUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_frostpUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_frostpUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_frostpUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
-        g_frostpUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
-        g_frostpUpgradeConfigCache[UpgradeConfig_TotalFreeze] = KvGetNum(kv, "totalfreeze");
+        g_frostpUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_frostpUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_frostpUpgradeConfigCache.UpgradeConfig_Effects = KvGetNum(kv, "effects");
+        g_frostpUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_frostpUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_frostpUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_frostpUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
+        g_frostpUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
+        g_frostpUpgradeConfigCache.UpgradeConfig_TotalFreeze = KvGetNum(kv, "totalfreeze");
 
-        if(g_frostpUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_frostpUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulefrostp);
 
-        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_TeamLock, g_frostpUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_MaxLevel, g_frostpUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_Cost, g_frostpUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_iCost, g_frostpUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_TeamLock, g_frostpUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_MaxLevel, g_frostpUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_Cost, g_frostpUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulefrostp, ModuleData_iCost, g_frostpUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulefrostp);
@@ -183,7 +183,7 @@ public frostp_PlayerSpawn(client)
     {
         KillTimer(g_hFrostpPlayerIsFrozen[client]);
         g_hFrostpPlayerIsFrozen[client]=INVALID_HANDLE;
-        Freeze(client,false,g_frostpUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostpUpgradeConfigCache[UpgradeConfig_Effects]);
+        Freeze(client,false,g_frostpUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostpUpgradeConfigCache.UpgradeConfig_Effects);
     }
 }
 
@@ -202,7 +202,7 @@ public frostp_PlayerSpawn(client)
 public frostp_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker))
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_frostpUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_frostpUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(attacker,g_modulefrostp);
             new weapon_ok=StrContains("glock usp p228 deagle fiveseven elite",weapon,false);
@@ -210,12 +210,12 @@ public frostp_PlayerHurt(victim, attacker, health, armor, const String:weapon[],
                 // Freeze the player
                 if(g_hFrostpPlayerIsFrozen[victim]==INVALID_HANDLE)
                 {
-                    Freeze(victim,true,g_frostpUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostpUpgradeConfigCache[UpgradeConfig_Effects]);
-                    g_hFrostpPlayerIsFrozen[victim]=CreateTimer(g_frostpUpgradeConfigCache[UpgradeConfig_Amount]*level,Timer_OnFrostpDefrost,victim,TIMER_FLAG_NO_MAPCHANGE);
+                    Freeze(victim,true,g_frostpUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostpUpgradeConfigCache.UpgradeConfig_Effects);
+                    g_hFrostpPlayerIsFrozen[victim]=CreateTimer(g_frostpUpgradeConfigCache.UpgradeConfig_Amount*level,Timer_OnFrostpDefrost,victim,TIMER_FLAG_NO_MAPCHANGE);
                 }
                 else // reduce the damage of victim
                 {
-                    new refund=RoundToNearest(dmg_health*g_frostpUpgradeConfigCache[UpgradeConfig_Percent]);
+                    new refund=RoundToNearest(dmg_health*g_frostpUpgradeConfigCache.UpgradeConfig_Percent);
                     SetEntityHealth(victim, health+refund);
                 }
         }
@@ -235,13 +235,13 @@ public frostp_PlayerDeath(victim, attacker, const String:weapon[], bool:headshot
     {
         KillTimer(g_hFrostpPlayerIsFrozen[victim]);
         g_hFrostpPlayerIsFrozen[victim]=INVALID_HANDLE;
-        Freeze(victim,false,g_frostpUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostpUpgradeConfigCache[UpgradeConfig_Effects]);
+        Freeze(victim,false,g_frostpUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostpUpgradeConfigCache.UpgradeConfig_Effects);
     }
 }
 
 public Action:Timer_OnFrostpDefrost(Handle:timer,any:client)
 {
-    Freeze(client,false,g_frostpUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostpUpgradeConfigCache[UpgradeConfig_Effects]);
+    Freeze(client,false,g_frostpUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostpUpgradeConfigCache.UpgradeConfig_Effects);
     g_hFrostpPlayerIsFrozen[client]=INVALID_HANDLE;
     
     return Plugin_Stop;

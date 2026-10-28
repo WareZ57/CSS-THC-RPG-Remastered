@@ -324,8 +324,8 @@ public Action:AdminCmd_ResetDB(client,argc)
             // reset global upgrade variables
             ResetUpgradeVariables(i);
             SetHurtXP(i,0);
-            if(!StrEqual(g_CoreConfigCache[CoreConfig_sound_reset], "off", false))
-                FakeClientCommandEx(client,"play %s", g_CoreConfigCache[CoreConfig_sound_reset]);
+            if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_reset, "off", false))
+                FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_reset);
             InitPlayer(i);
             LoadPlayerData(i);
         }

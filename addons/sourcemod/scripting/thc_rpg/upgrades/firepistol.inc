@@ -31,7 +31,7 @@
  */
 // IS DEFINED IN PROJECT.INC
 
-new g_firepUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_firepUpgradeConfigCache;
 
 new Handle:g_hFirepPlayerIsOnFire[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -41,28 +41,28 @@ new Handle:g_hFirepPlayerIsOnFire[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 firep_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "firep");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "FirePistol");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to light your enemy on fire by shooting him with a pistol");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "firep");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "FirePistol");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to light your enemy on fire by shooting him with a pistol");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = g_modulefrostp;
     interlocks[1] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 10;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 10;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulefirep = ModuleMgr_Register(moduledata);
@@ -121,20 +121,20 @@ public KvCache:firepModule_ConfigCache(Handle:kv, sectionindex, const String:sec
     // Read Upgrade config
     if(StrEqual(sectionname, "firepistol"))
     {
-        g_firepUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_firepUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_firepUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_firepUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_firepUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_firepUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_firepUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_firepUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_firepUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_firepUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_firepUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_firepUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_firepUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_firepUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulefirep);
 
-        ModuleMgr_WriteCell(g_modulefirep, ModuleData_TeamLock, g_firepUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulefirep, ModuleData_MaxLevel, g_firepUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulefirep, ModuleData_Cost, g_firepUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulefirep, ModuleData_iCost, g_firepUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulefirep, ModuleData_TeamLock, g_firepUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulefirep, ModuleData_MaxLevel, g_firepUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulefirep, ModuleData_Cost, g_firepUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulefirep, ModuleData_iCost, g_firepUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulefirep);
@@ -196,7 +196,7 @@ public firep_PlayerSpawn(client)
 public firep_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker))
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_firepUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_firepUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(attacker,g_modulefirep);
             new weapon_ok=StrContains("glock usp p228 deagle fiveseven elite",weapon,false);
@@ -217,8 +217,8 @@ public firep_PlayerHurt(victim, attacker, health, armor, const String:weapon[], 
                 }
                 else
                 {
-                    IgniteEntity(victim,level*g_firepUpgradeConfigCache[UpgradeConfig_Amount],false,10.0,false);
-                    g_hFirepPlayerIsOnFire[victim] = CreateTimer(level*g_firepUpgradeConfigCache[UpgradeConfig_Amount], Timer_OnFirepExtinguish, victim, TIMER_FLAG_NO_MAPCHANGE);
+                    IgniteEntity(victim,level*g_firepUpgradeConfigCache.UpgradeConfig_Amount,false,10.0,false);
+                    g_hFirepPlayerIsOnFire[victim] = CreateTimer(level*g_firepUpgradeConfigCache.UpgradeConfig_Amount, Timer_OnFirepExtinguish, victim, TIMER_FLAG_NO_MAPCHANGE);
                 }
             }
         }

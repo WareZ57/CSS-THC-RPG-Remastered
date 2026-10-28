@@ -31,7 +31,7 @@
  */
 new Module:g_moduleregen_hp;
 
-new g_regen_hpUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_regen_hpUpgradeConfigCache;
 
 new bool:g_bPlayerIsRegeneratingHP[MAXPLAYERS+1];
 
@@ -41,27 +41,27 @@ new bool:g_bPlayerIsRegeneratingHP[MAXPLAYERS+1];
 regen_hp_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "regen_hp");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "RegenerateHP");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain HP until health is fully replenished");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "regen_hp");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "RegenerateHP");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain HP until health is fully replenished");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
 
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 5;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 5;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_moduleregen_hp = ModuleMgr_Register(moduledata);
@@ -118,21 +118,21 @@ public KvCache:regen_hpModule_ConfigCache(Handle:kv, sectionindex, const String:
     // Read Upgrade config
     if(StrEqual(sectionname, "regen_hp"))
     {
-        g_regen_hpUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_regen_hpUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_regen_hpUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_regen_hpUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_regen_hpUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_regen_hpUpgradeConfigCache[UpgradeConfig_Interval] = KvGetFloat(kv, "interval");
-        g_regen_hpUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_regen_hpUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_regen_hpUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_regen_hpUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_regen_hpUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_regen_hpUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_regen_hpUpgradeConfigCache.UpgradeConfig_Interval = KvGetFloat(kv, "interval");
+        g_regen_hpUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_regen_hpUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_regen_hpUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_moduleregen_hp);
 
-        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_TeamLock, g_regen_hpUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_MaxLevel, g_regen_hpUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_Cost, g_regen_hpUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_iCost, g_regen_hpUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_TeamLock, g_regen_hpUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_MaxLevel, g_regen_hpUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_Cost, g_regen_hpUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduleregen_hp, ModuleData_iCost, g_regen_hpUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduleregen_hp);
@@ -175,11 +175,11 @@ public regen_hp_PlayerSpawn(client)
 public regen_hp_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(victim)
-        if(GetClientTeam(victim)!=g_regen_hpUpgradeConfigCache[UpgradeConfig_TeamLock]&&health<GetSpawnHealth(victim))
+        if(GetClientTeam(victim)!=g_regen_hpUpgradeConfigCache.UpgradeConfig_TeamLock&&health<GetSpawnHealth(victim))
             if(GetPlayerUpgradeLevel(victim,g_moduleregen_hp)&&!g_bPlayerIsRegeneratingHP[victim])
             {
                 g_bPlayerIsRegeneratingHP[victim]=true;
-                CreateTimer(g_regen_hpUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnRegen_hpInterval,victim,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                CreateTimer(g_regen_hpUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnRegen_hpInterval,victim,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
             }
 }
 
@@ -187,7 +187,7 @@ public Action:Timer_OnRegen_hpInterval(Handle:timer,any:client)
 {
     if(IsClientInGame(client)&&g_bPlayerIsRegeneratingHP[client])
     {
-        new newhp=GetClientHealth(client)+RoundToNearest(g_regen_hpUpgradeConfigCache[UpgradeConfig_Amount]*GetPlayerUpgradeLevel(client,g_moduleregen_hp));
+        new newhp=GetClientHealth(client)+RoundToNearest(g_regen_hpUpgradeConfigCache.UpgradeConfig_Amount*GetPlayerUpgradeLevel(client,g_moduleregen_hp));
         if(newhp>GetModifiedHealth(client))
         {
             g_bPlayerIsRegeneratingHP[client]=false;

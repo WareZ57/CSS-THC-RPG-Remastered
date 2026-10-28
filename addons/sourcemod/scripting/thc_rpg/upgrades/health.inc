@@ -31,7 +31,7 @@
  */
 new Module:g_modulehealth;
 
-new g_healthUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_healthUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -39,27 +39,27 @@ new g_healthUpgradeConfigCache[UpgradeConfigs];
 health_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "health");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Health+");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to receive extra health");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "health");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Health+");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to receive extra health");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
     
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 6;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 6;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulehealth = ModuleMgr_Register(moduledata);
@@ -121,20 +121,20 @@ public KvCache:healthModule_ConfigCache(Handle:kv, sectionindex, const String:se
     // Read Upgrade config
     if(StrEqual(sectionname, "health"))
     {
-        g_healthUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_healthUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_healthUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_healthUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_healthUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_healthUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_healthUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_healthUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_healthUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_healthUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_healthUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_healthUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_healthUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_healthUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulehealth);
 
-        ModuleMgr_WriteCell(g_modulehealth, ModuleData_TeamLock, g_healthUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulehealth, ModuleData_MaxLevel, g_healthUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulehealth, ModuleData_Cost, g_healthUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulehealth, ModuleData_iCost, g_healthUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulehealth, ModuleData_TeamLock, g_healthUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulehealth, ModuleData_MaxLevel, g_healthUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulehealth, ModuleData_Cost, g_healthUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulehealth, ModuleData_iCost, g_healthUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulehealth);
@@ -234,10 +234,10 @@ public health_OnUpgradeSell(client, level)
 public health_Action(client, level)
 {
     if(IsValidPlayer(client))
-        if(GetClientTeam(client)!=g_healthUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(client)!=g_healthUpgradeConfigCache.UpgradeConfig_TeamLock)
             if(level>0)
             {
-                new amount=GetSpawnHealth(client)+RoundToNearest(level*g_healthUpgradeConfigCache[UpgradeConfig_Amount]);
+                new amount=GetSpawnHealth(client)+RoundToNearest(level*g_healthUpgradeConfigCache.UpgradeConfig_Amount);
                 SetModifiedHealth(client, amount);
                 SetEntityHealth(client, amount);
             }

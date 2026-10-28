@@ -31,7 +31,7 @@
  */
 new Module:g_modulegravity;
 
-new g_gravityUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_gravityUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -39,27 +39,27 @@ new g_gravityUpgradeConfigCache[UpgradeConfigs];
 gravity_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "gravity");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Gravity-");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to jump higher/farther because of a lowered gravity");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "gravity");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Gravity-");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to jump higher/farther because of a lowered gravity");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 10;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 15;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 10;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 15;
 
     // Send this array of data to the module manager.
     g_modulegravity = ModuleMgr_Register(moduledata);
@@ -122,20 +122,20 @@ public KvCache:gravityModule_ConfigCache(Handle:kv, sectionindex, const String:s
     // Read Upgrade config
     if(StrEqual(sectionname, "gravity"))
     {
-        g_gravityUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_gravityUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_gravityUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_gravityUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_gravityUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_gravityUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
+        g_gravityUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_gravityUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_gravityUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_gravityUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_gravityUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_gravityUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
 
-        if(g_gravityUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_gravityUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulegravity);
 
-        ModuleMgr_WriteCell(g_modulegravity, ModuleData_TeamLock, g_gravityUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulegravity, ModuleData_MaxLevel, g_gravityUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulegravity, ModuleData_Cost, g_gravityUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulegravity, ModuleData_iCost, g_gravityUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulegravity, ModuleData_TeamLock, g_gravityUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulegravity, ModuleData_MaxLevel, g_gravityUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulegravity, ModuleData_Cost, g_gravityUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulegravity, ModuleData_iCost, g_gravityUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulegravity);
@@ -247,10 +247,10 @@ public gravity_OnGameFrame()
 
 public gravity_Action(client, level)
 {
-    if(GetClientTeam(client)!=g_gravityUpgradeConfigCache[UpgradeConfig_TeamLock])
+    if(GetClientTeam(client)!=g_gravityUpgradeConfigCache.UpgradeConfig_TeamLock)
         if(level>0)
         {
-            new Float:gravity=1.0-(level*g_gravityUpgradeConfigCache[UpgradeConfig_Percent]);
+            new Float:gravity=1.0-(level*g_gravityUpgradeConfigCache.UpgradeConfig_Percent);
             if(gravity<0.0)
                 gravity=0.0;
             SetEntityGravity(client, gravity);

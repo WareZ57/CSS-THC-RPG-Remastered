@@ -31,7 +31,7 @@
  */
 new Module:g_modulepoisonsm;
 
-new g_poisonsmUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_poisonsmUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -39,27 +39,27 @@ new g_poisonsmUpgradeConfigCache[UpgradeConfigs];
 poisonsm_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "poisonsm");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "PoisonSmoke");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to make your smokegrenades dealing damage to other players when within smoke radius");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "poisonsm");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "PoisonSmoke");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to make your smokegrenades dealing damage to other players when within smoke radius");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulepoisonsm = ModuleMgr_Register(moduledata);
@@ -115,23 +115,23 @@ public KvCache:poisonsmModule_ConfigCache(Handle:kv, sectionindex, const String:
     // Read Upgrade config
     if(StrEqual(sectionname, "poisonsmoke"))
     {
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_Effects] = KvGetNum(kv, "effects");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_Interval] = KvGetFloat(kv, "interval");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
-        g_poisonsmUpgradeConfigCache[UpgradeConfig_Suicide] = KvGetNum(kv, "suicide");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_Effects = KvGetNum(kv, "effects");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_Interval = KvGetFloat(kv, "interval");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
+        g_poisonsmUpgradeConfigCache.UpgradeConfig_Suicide = KvGetNum(kv, "suicide");
 
-        if(g_poisonsmUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_poisonsmUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulepoisonsm);
 
-        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_TeamLock, g_poisonsmUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_MaxLevel, g_poisonsmUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_Cost, g_poisonsmUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_iCost, g_poisonsmUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_TeamLock, g_poisonsmUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_MaxLevel, g_poisonsmUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_Cost, g_poisonsmUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulepoisonsm, ModuleData_iCost, g_poisonsmUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulepoisonsm);
@@ -151,7 +151,7 @@ public poisonsm_OnMapStart()
 public poisonsm_SmokegrenadeDetonated(thrower,Float:x,Float:y,Float:z)
 {
     if(IsValidPlayer(thrower))
-        if(GetClientTeam(thrower)!=g_poisonsmUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(thrower)!=g_poisonsmUpgradeConfigCache.UpgradeConfig_TeamLock)
             if(GetPlayerUpgradeLevel(thrower,g_modulepoisonsm))
             {
                 new Handle:datapack=CreateDataPack();
@@ -159,7 +159,7 @@ public poisonsm_SmokegrenadeDetonated(thrower,Float:x,Float:y,Float:z)
                 WritePackFloat(datapack,x); // Write the x value of the smokegrenade
                 WritePackFloat(datapack,y); // Write the y value of the smokegrenade
                 WritePackFloat(datapack,z); // Write the z value of the smokegrenade
-                new Handle:hTimer=CreateTimer(g_poisonsmUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnPoisonsmInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                new Handle:hTimer=CreateTimer(g_poisonsmUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnPoisonsmInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
                 CreateTimer(20.0,Timer_KillTimer,hTimer,TIMER_FLAG_NO_MAPCHANGE);
             }
 }
@@ -183,14 +183,14 @@ public Action:Timer_OnPoisonsmInterval(Handle:timer,Handle:datapack)
         smokeloc[2]=z;
 
         // Make green beam ring effect (Visible to teammates if freeforall is disabled)
-        if(g_poisonsmUpgradeConfigCache[UpgradeConfig_Effects]&&g_CoreConfigCache[CoreConfig_freeforall]==0)
+        if(g_poisonsmUpgradeConfigCache.UpgradeConfig_Effects&&g_CoreConfigCache.CoreConfig_freeforall==0)
         {
             new color[4]={150,0,150,127};
             new team=GetClientTeam(thrower);
             if(team==2)
-                BeamRingEffect("@t",smokeloc,0.0,225.0,g_poisonsmUpgradeConfigCache[UpgradeConfig_Interval],3.0,color,0.0,0);
+                BeamRingEffect("@t",smokeloc,0.0,225.0,g_poisonsmUpgradeConfigCache.UpgradeConfig_Interval,3.0,color,0.0,0);
             if(team==3)
-                BeamRingEffect("@ct",smokeloc,0.0,225.0,g_poisonsmUpgradeConfigCache[UpgradeConfig_Interval],3.0,color,0.0,0);
+                BeamRingEffect("@ct",smokeloc,0.0,225.0,g_poisonsmUpgradeConfigCache.UpgradeConfig_Interval,3.0,color,0.0,0);
         }
         for(new victim=1;victim<=MaxClients;victim++)
             if(IsClientInGame(victim))
@@ -199,10 +199,10 @@ public Action:Timer_OnPoisonsmInterval(Handle:timer,Handle:datapack)
                     GetClientAbsOrigin(victim,victimloc);
                     if(GetDistanceBetween(smokeloc,victimloc)<=225.0)
                     {
-                        amount=GetClientHealth(victim)-RoundToNearest(g_poisonsmUpgradeConfigCache[UpgradeConfig_Amount]*GetPlayerUpgradeLevel(thrower,g_modulepoisonsm));
+                        amount=GetClientHealth(victim)-RoundToNearest(g_poisonsmUpgradeConfigCache.UpgradeConfig_Amount*GetPlayerUpgradeLevel(thrower,g_modulepoisonsm));
                         if(amount<1)
                         {
-                            if(g_poisonsmUpgradeConfigCache[UpgradeConfig_Suicide]==0)
+                            if(g_poisonsmUpgradeConfigCache.UpgradeConfig_Suicide==0)
                                 amount=1;
                             else
                                 amount=0;

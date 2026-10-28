@@ -31,7 +31,7 @@
  */
 new Module:g_moduleadren;
 
-new g_adrenUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_adrenUpgradeConfigCache;
 
 new Handle:g_hPlayerIsAdrenalined[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -41,27 +41,27 @@ new Handle:g_hPlayerIsAdrenalined[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 adren_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "adren");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Adrenaline");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to turn up your speed when you got hurt");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "adren");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Adrenaline");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to turn up your speed when you got hurt");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
     
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 6;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 6;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_moduleadren = ModuleMgr_Register(moduledata);
@@ -126,21 +126,21 @@ public KvCache:adrenModule_ConfigCache(Handle:kv, sectionindex, const String:sec
     // Read Upgrade config
     if(StrEqual(sectionname, "adrenaline"))
     {
-        g_adrenUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_adrenUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_adrenUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_adrenUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_adrenUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_adrenUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
-        g_adrenUpgradeConfigCache[UpgradeConfig_Interval] = KvGetFloat(kv, "interval");
+        g_adrenUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_adrenUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_adrenUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_adrenUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_adrenUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_adrenUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
+        g_adrenUpgradeConfigCache.UpgradeConfig_Interval = KvGetFloat(kv, "interval");
 
-        if(g_adrenUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_adrenUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_moduleadren);
 
-        ModuleMgr_WriteCell(g_moduleadren, ModuleData_TeamLock, g_adrenUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_moduleadren, ModuleData_MaxLevel, g_adrenUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduleadren, ModuleData_Cost, g_adrenUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduleadren, ModuleData_iCost, g_adrenUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduleadren, ModuleData_TeamLock, g_adrenUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_moduleadren, ModuleData_MaxLevel, g_adrenUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduleadren, ModuleData_Cost, g_adrenUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduleadren, ModuleData_iCost, g_adrenUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduleadren);
@@ -237,14 +237,14 @@ public adren_PlayerSpawn(client)
 public adren_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker)&&g_hPlayerIsAdrenalined[victim]==INVALID_HANDLE)
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_adrenUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_adrenUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(victim,g_moduleadren);
             if(level>0)
             {
-                new Float:amount=GetModifiedSpeed(victim)+(level*g_adrenUpgradeConfigCache[UpgradeConfig_Percent]);
+                new Float:amount=GetModifiedSpeed(victim)+(level*g_adrenUpgradeConfigCache.UpgradeConfig_Percent);
                 SetEntPropFloat(victim, Prop_Data, "m_flLaggedMovementValue", amount);
-                g_hPlayerIsAdrenalined[victim]=CreateTimer(g_adrenUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnAdrenalineStop,victim,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                g_hPlayerIsAdrenalined[victim]=CreateTimer(g_adrenUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnAdrenalineStop,victim,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
             }
         }
 }
@@ -292,7 +292,7 @@ public Action:Timer_OnAdrenalineStop(Handle:timer,any:client)
 public adren_StopAdrenaline(client)
 {
     if(IsValidPlayer(client))
-        if(GetClientTeam(client)!=g_adrenUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(client)!=g_adrenUpgradeConfigCache.UpgradeConfig_TeamLock)
             SetEntPropFloat(client, Prop_Data, "m_flLaggedMovementValue", GetModifiedSpeed(client));
             
     if(g_hPlayerIsAdrenalined[client]!=INVALID_HANDLE)

@@ -38,7 +38,7 @@
 /**
  * Dummy array used as a way to count the cells required to store module data.
  */
-stock g_DummyModuleData[ModuleData];
+ModuleData g_DummyModuleData;
 
 /**
  * This is a macro that takes a module and returns the handle to it's data array.
@@ -147,7 +147,7 @@ ModuleMgr_OnPluginEnd()
  * Note: The IDs used in the code starts from 0, while client interaction starts from 1.
  * So "module ID" starts from 1, while "module identifier" starts from 0.  Modules shouldn't have to worry about this.
  */
-stock Module:ModuleMgr_Register(moduledata[ModuleData])
+stock Module:ModuleMgr_Register(ModuleData moduledata)
 {
     // Validate the module data before storing the data.
     if (!ModuleMgr_Validate(moduledata))
@@ -158,7 +158,7 @@ stock Module:ModuleMgr_Register(moduledata[ModuleData])
     
     // Push all the given module data to the new array.
     // This is being pushed into our allocated space for module data.
-    PushArrayArray(adtModule, moduledata[0]);
+    PushArrayArray(adtModule, moduledata, sizeof(moduledata));
     
     // Forward event to other base project files.
     
@@ -236,7 +236,9 @@ stock ModuleToggleQuery:ModuleMgr_Disable(Module:module)
             // Check if a refusal message was set.
             if (eventdata2[0][0])
             {
-                PrintToServer(eventdata2[0]);
+                decl String:refusalmsg[512];
+                Project_CellsToString(eventdata2[0], sizeof(eventdata2[]), refusalmsg, sizeof(refusalmsg));
+                PrintToServer(refusalmsg);
                 return ToggleQuery_RefuseWithMsg;
             }
             return ToggleQuery_Refuse;
@@ -321,7 +323,9 @@ stock ModuleToggleQuery:ModuleMgr_Enable(Module:module)
             // Check if a refusal message was set.
             if (eventdata2[0][0])
             {
-                PrintToServer(eventdata2[0]);
+                decl String:refusalmsg[512];
+                Project_CellsToString(eventdata2[0], sizeof(eventdata2[]), refusalmsg, sizeof(refusalmsg));
+                PrintToServer(refusalmsg);
                 return ToggleQuery_RefuseWithMsg;
             }
             return ToggleQuery_Refuse;
@@ -354,7 +358,7 @@ stock bool:ModuleMgr_IsDisabled(Module:module)
  * 
  * @return          The first module whose data value matches the given value.  INVALID_MODULE if no modules matched.
  */
-stock Module:ModuleMgr_Find(ModuleData:data, any:value, Module:modules[] = {INVALID_MODULE}, &matched = 0)
+stock Module:ModuleMgr_Find(ModuleDataKey:data, any:value, Module:modules[] = {INVALID_MODULE}, &matched = 0)
 {
     new matchcount;
     new Module:module;
@@ -395,7 +399,7 @@ stock Module:ModuleMgr_Find(ModuleData:data, any:value, Module:modules[] = {INVA
  * 
  * @return              The first module whose data value matches the given value.  INVALID_MODULE if no modules matched.
  */
-stock Module:ModuleMgr_FindByString(ModuleData:data, const String:value[], bool:casesensitive = false, Module:modules[] = {INVALID_MODULE}, &matched = 0)
+stock Module:ModuleMgr_FindByString(ModuleDataKey:data, const String:value[], bool:casesensitive = false, Module:modules[] = {INVALID_MODULE}, &matched = 0)
 {
     decl String:datastring[MODULE_DATA_LONGEST_STRING];
     new matchcount;
@@ -434,9 +438,9 @@ stock Module:ModuleMgr_FindByString(ModuleData:data, const String:value[], bool:
  * @param module        The module whose data to read.
  * @param moduledata    Output array for all module data.  See enum ModuleData.
  */
-stock ModuleMgr_ReadAll(Module:module, moduledata[ModuleData])
+stock ModuleMgr_ReadAll(Module:module, ModuleData moduledata)
 {
-    GetArrayArray(MM_HANDLE_FROM_ID(module), MODULE_DATA, moduledata[0], sizeof(moduledata));
+    GetArrayArray(MM_HANDLE_FROM_ID(module), MODULE_DATA, moduledata, sizeof(moduledata));
 }
 
 /**
@@ -448,13 +452,23 @@ stock ModuleMgr_ReadAll(Module:module, moduledata[ModuleData])
  * 
  * @return          The value of the desired module data.
  */
-stock ModuleMgr_ReadCell(Module:module, ModuleData:data)
+stock ModuleMgr_ReadCell(Module:module, ModuleDataKey:data)
 {
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     ModuleMgr_ReadAll(module, moduledata);
     
     // Return the value.
-    return _:moduledata[data];
+    switch(data)
+    {
+        case ModuleData_Disabled:   return _:moduledata.ModuleData_Disabled;
+        case ModuleData_Hidden:     return _:moduledata.ModuleData_Hidden;
+        case ModuleData_TeamLock:   return moduledata.ModuleData_TeamLock;
+        case ModuleData_MaxLevel:   return moduledata.ModuleData_MaxLevel;
+        case ModuleData_Cost:       return moduledata.ModuleData_Cost;
+        case ModuleData_iCost:      return moduledata.ModuleData_iCost;
+    }
+    ThrowError("[Module Manager] Module data %d is not a cell.", data);
+    return 0;
 }
 
 /**
@@ -466,20 +480,18 @@ stock ModuleMgr_ReadCell(Module:module, ModuleData:data)
  * @param buffer    Output array for the data read.
  * @param numValues The length of the array.
  */
-stock ModuleMgr_ReadArray(Module:module, ModuleData:data, any:buffer[], numValues)
+stock ModuleMgr_ReadArray(Module:module, ModuleDataKey:data, any:buffer[], numValues)
 {
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     ModuleMgr_ReadAll(module, moduledata);
     
-    // This is necessary because using 'data' directly in moduledata causes compiler errors
-    // because it can't know that 'data' is going to be an array.
-    switch(data)
+    // Copy array contents to buffer.
+    for (new index = 0; index < numValues; index++)
     {
-        case ModuleData_Dependencies:
+        switch(data)
         {
-            // Copy array contents to buffer.
-            for (new index = 0; index < numValues; index++)
-                buffer[index] = moduledata[ModuleData_Dependencies][index];
+            case ModuleData_Dependencies:   buffer[index] = moduledata.ModuleData_Dependencies[index];
+            case ModuleData_Interlocks:     buffer[index] = moduledata.ModuleData_Interlocks[index];  // was never read
         }
     }
 }
@@ -493,13 +505,19 @@ stock ModuleMgr_ReadArray(Module:module, ModuleData:data, any:buffer[], numValue
  * @param output    Output variable for the data read.
  * @param maxlen    The max length of the output string.
  */
-stock ModuleMgr_ReadString(Module:module, ModuleData:data, String:output[], maxlen)
+stock ModuleMgr_ReadString(Module:module, ModuleDataKey:data, String:output[], maxlen)
 {
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     ModuleMgr_ReadAll(module, moduledata);
     
-    // Copy full name to output
-    strcopy(output, maxlen, String:moduledata[data]);
+    // Copy the string to output
+    switch(data)
+    {
+        case ModuleData_FullName:       strcopy(output, maxlen, moduledata.ModuleData_FullName);
+        case ModuleData_ShortName:      strcopy(output, maxlen, moduledata.ModuleData_ShortName);
+        case ModuleData_Description:    strcopy(output, maxlen, moduledata.ModuleData_Description);
+        default:                        ThrowError("[Module Manager] Module data %d is not a string.", data);
+    }
 }
 
 /**
@@ -579,7 +597,7 @@ stock bool:ModuleMgr_Unregister(Module:module)
  * 
  * @return              True if validation was successful, false if there were invalid values.
  */
-stock bool:ModuleMgr_Validate(moduledata[ModuleData], &moduleflags = 0)
+stock bool:ModuleMgr_Validate(ModuleData moduledata, &moduleflags = 0)
 {
     moduleflags = 0;
     
@@ -587,29 +605,29 @@ stock bool:ModuleMgr_Validate(moduledata[ModuleData], &moduleflags = 0)
     // ModuleData_Hidden can't be invalid.
     
     // Validate ModuleData_FullName.
-    if (!moduledata[ModuleData_FullName][0])
+    if (!moduledata.ModuleData_FullName[0])
     {
         moduleflags |= MODULE_DATA_FULLNAME;
         LogError("[Module Manager] [Registration Failed] Module needs a full name.");
     }
     
     // Validate ModuleData_ShortName.
-    if (!moduledata[ModuleData_ShortName][0])
+    if (!moduledata.ModuleData_ShortName[0])
     {
         moduleflags |= MODULE_DATA_SHORTNAME;
-        LogError("[Module Manager] [Registration Failed] Module \"%s\" needs a (unique) short name.", moduledata[ModuleData_FullName]);
+        LogError("[Module Manager] [Registration Failed] Module \"%s\" needs a (unique) short name.", moduledata.ModuleData_FullName);
     }
     else
     {
         // Shortname must be unique.
-        new Module:clashmodule = ModuleMgr_FindByString(ModuleData_ShortName, moduledata[ModuleData_ShortName]);
+        new Module:clashmodule = ModuleMgr_FindByString(ModuleData_ShortName, moduledata.ModuleData_ShortName);
         if (clashmodule != INVALID_MODULE)
         {
             decl String:clashmodulefullname[MM_DATA_FULLNAME];
             ModuleMgr_ReadString(clashmodule, ModuleData_FullName, clashmodulefullname, sizeof(clashmodulefullname));
             
             moduleflags |= MODULE_DATA_SHORTNAME;
-            LogError("[Module Manager] [Registration Failed] Module \"%s\" short name (%s) clashes with that of module \"%s\"", moduledata[ModuleData_FullName], moduledata[ModuleData_ShortName], clashmodulefullname);
+            LogError("[Module Manager] [Registration Failed] Module \"%s\" short name (%s) clashes with that of module \"%s\"", moduledata.ModuleData_FullName, moduledata.ModuleData_ShortName, clashmodulefullname);
         }
     }
     
@@ -618,18 +636,18 @@ stock bool:ModuleMgr_Validate(moduledata[ModuleData], &moduleflags = 0)
     decl String:dependencyfullname[32];
     
     // Validate that the module's dependencies are registered/enabled.
-    for (new dindex = 0; dindex < sizeof(moduledata[ModuleData_Dependencies]); dindex++)
+    for (new dindex = 0; dindex < sizeof(moduledata.ModuleData_Dependencies); dindex++)
     {
-        if (moduledata[ModuleData_Dependencies][dindex] == INVALID_MODULE)
+        if (moduledata.ModuleData_Dependencies[dindex] == INVALID_MODULE)
             break;
         
         // Check if this module is set to be enabled while its dependency is disabled.
-        if (!moduledata[ModuleData_Disabled] && ModuleMgr_IsDisabled(moduledata[ModuleData_Dependencies][dindex]))
+        if (!moduledata.ModuleData_Disabled && ModuleMgr_IsDisabled(moduledata.ModuleData_Dependencies[dindex]))
         {
-            moduledata[ModuleData_Disabled] = true;
+            moduledata.ModuleData_Disabled = true;
             
-            ModuleMgr_ReadString(moduledata[ModuleData_Dependencies][dindex], ModuleData_FullName, dependencyfullname, sizeof(dependencyfullname));
-            LogMessage("[Module Manager] Warning: Module \"%s\" was disabled because its dependency (%s) is disabled.", moduledata[ModuleData_FullName], dependencyfullname);
+            ModuleMgr_ReadString(moduledata.ModuleData_Dependencies[dindex], ModuleData_FullName, dependencyfullname, sizeof(dependencyfullname));
+            LogMessage("[Module Manager] Warning: Module \"%s\" was disabled because its dependency (%s) is disabled.", moduledata.ModuleData_FullName, dependencyfullname);
         }
     }
     
@@ -701,9 +719,9 @@ stock ModuleMgr_Allocate(count, indexes[])
  * @param module        The module whose data to write.
  * @param moduledata    New data to replace the old data.  See enum ModuleData.
  */
-stock ModuleMgr_WriteAll(Module:module, moduledata[ModuleData])
+stock ModuleMgr_WriteAll(Module:module, ModuleData moduledata)
 {
-    SetArrayArray(MM_HANDLE_FROM_ID(module), MODULE_DATA, moduledata[0], sizeof(moduledata));
+    SetArrayArray(MM_HANDLE_FROM_ID(module), MODULE_DATA, moduledata, sizeof(moduledata));
 }
 
 /**
@@ -713,14 +731,23 @@ stock ModuleMgr_WriteAll(Module:module, moduledata[ModuleData])
  * @param data      Data to write new value to.  See enum ModuleData.
  * @param value     Any cell value to write as the new data.
  */
-stock ModuleMgr_WriteCell(Module:module, ModuleData:data, any:value)
+stock ModuleMgr_WriteCell(Module:module, ModuleDataKey:data, any:value)
 {
     // Read all the module data.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     ModuleMgr_ReadAll(module, moduledata);
     
     // Change the value of the specified module data.
-    moduledata[data] = value;
+    switch(data)
+    {
+        case ModuleData_Disabled:   moduledata.ModuleData_Disabled = bool:value;
+        case ModuleData_Hidden:     moduledata.ModuleData_Hidden = bool:value;
+        case ModuleData_TeamLock:   moduledata.ModuleData_TeamLock = value;
+        case ModuleData_MaxLevel:   moduledata.ModuleData_MaxLevel = value;
+        case ModuleData_Cost:       moduledata.ModuleData_Cost = value;
+        case ModuleData_iCost:      moduledata.ModuleData_iCost = value;
+        default:                    ThrowError("[Module Manager] Module data %d is not a cell.", data);
+    }
     
     // Overwrite the old array with the modified one.
     ModuleMgr_WriteAll(module, moduledata);
@@ -734,21 +761,19 @@ stock ModuleMgr_WriteCell(Module:module, ModuleData:data, any:value)
  * @param values    The array of values to write.
  * @param numValues The size of the array.
  */
-stock ModuleMgr_WriteArray(Module:module, ModuleData:data, any:values[], numValues)
+stock ModuleMgr_WriteArray(Module:module, ModuleDataKey:data, any:values[], numValues)
 {
     // Read all the module data.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     ModuleMgr_ReadAll(module, moduledata);
     
-    // This is necessary because using 'data' directly in moduledata causes compiler errors
-    // because it can't know that 'data' is going to be an array.
-    switch(data)
+    // Copy array contents to the module data.
+    for (new index = 0; index < numValues; index++)
     {
-        case ModuleData_Dependencies:
+        switch(data)
         {
-            // Copy array contents to buffer.
-            for (new index = 0; index < numValues; index++)
-                moduledata[ModuleData_Dependencies][index] = values[index];
+            case ModuleData_Dependencies:   moduledata.ModuleData_Dependencies[index] = Module:values[index];
+            case ModuleData_Interlocks:     moduledata.ModuleData_Interlocks[index] = Module:values[index];
         }
     }
     
@@ -764,14 +789,20 @@ stock ModuleMgr_WriteArray(Module:module, ModuleData:data, any:values[], numValu
  * @param maxlen    The max length of the data value.  See enum ModuleData.
  * @param value     A string to write as the new data value.
  */
-stock ModuleMgr_WriteString(Module:module, ModuleData:data, maxlen, const String:value[])
+stock ModuleMgr_WriteString(Module:module, ModuleDataKey:data, maxlen, const String:value[])
 {
     // Read all the module data.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     ModuleMgr_ReadAll(module, moduledata);
     
     // Change the value of the specified module data.
-    strcopy(String:moduledata[data], maxlen, value);
+    switch(data)
+    {
+        case ModuleData_FullName:       strcopy(moduledata.ModuleData_FullName, maxlen, value);
+        case ModuleData_ShortName:      strcopy(moduledata.ModuleData_ShortName, maxlen, value);
+        case ModuleData_Description:    strcopy(moduledata.ModuleData_Description, maxlen, value);
+        default:                        ThrowError("[Module Manager] Module data %d is not a string.", data);
+    }
     
     // Overwrite the old array with the modified one.
     ModuleMgr_WriteAll(module, moduledata);

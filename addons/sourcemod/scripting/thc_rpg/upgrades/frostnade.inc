@@ -31,7 +31,7 @@
  */
 // IS DEFINED IN PROJECT.INC
 
-new g_frostnadeUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_frostnadeUpgradeConfigCache;
 
 new Handle:g_hFrostnadePlayerIsFrozen[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -41,28 +41,28 @@ new Handle:g_hFrostnadePlayerIsFrozen[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 frostnade_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "frostnade");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "FrostNade");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to frost your enemies with a HE grenade");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "frostnade");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "FrostNade");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to frost your enemies with a HE grenade");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = g_modulefirenade;
     interlocks[1] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
 
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 10;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 10;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulefrostnade = ModuleMgr_Register(moduledata);
@@ -121,23 +121,23 @@ public KvCache:frostnadeModule_ConfigCache(Handle:kv, sectionindex, const String
     // Read Upgrade config
     if(StrEqual(sectionname, "frostnade"))
     {
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_Effects] = KvGetNum(kv, "effects");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
-        g_frostnadeUpgradeConfigCache[UpgradeConfig_TotalFreeze] = KvGetNum(kv, "totalfreeze");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_Effects = KvGetNum(kv, "effects");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
+        g_frostnadeUpgradeConfigCache.UpgradeConfig_TotalFreeze = KvGetNum(kv, "totalfreeze");
 
-        if(g_frostnadeUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_frostnadeUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulefrostnade);
 
-        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_TeamLock, g_frostnadeUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_MaxLevel, g_frostnadeUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_Cost, g_frostnadeUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_iCost, g_frostnadeUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_TeamLock, g_frostnadeUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_MaxLevel, g_frostnadeUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_Cost, g_frostnadeUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulefrostnade, ModuleData_iCost, g_frostnadeUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulefrostnade);
@@ -180,7 +180,7 @@ public frostnade_PlayerSpawn(client)
     {
         KillTimer(g_hFrostnadePlayerIsFrozen[client]);
         g_hFrostnadePlayerIsFrozen[client]=INVALID_HANDLE;
-        Freeze(client,false,g_frostnadeUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostnadeUpgradeConfigCache[UpgradeConfig_Effects]);
+        Freeze(client,false,g_frostnadeUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostnadeUpgradeConfigCache.UpgradeConfig_Effects);
     }
 }
 
@@ -199,7 +199,7 @@ public frostnade_PlayerSpawn(client)
 public frostnade_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker))
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_frostnadeUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_frostnadeUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(attacker,g_modulefrostnade);
             new weapon_ok=StrContains("hegrenade",weapon,false);
@@ -207,12 +207,12 @@ public frostnade_PlayerHurt(victim, attacker, health, armor, const String:weapon
                 // Freeze the player
                 if(g_hFrostnadePlayerIsFrozen[victim]==INVALID_HANDLE)
                 {
-                    Freeze(victim,true,g_frostnadeUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostnadeUpgradeConfigCache[UpgradeConfig_Effects]);
-                    g_hFrostnadePlayerIsFrozen[victim]=CreateTimer(g_frostnadeUpgradeConfigCache[UpgradeConfig_Amount]*level,Timer_OnFrostnadeDefrost,victim,TIMER_FLAG_NO_MAPCHANGE);
+                    Freeze(victim,true,g_frostnadeUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostnadeUpgradeConfigCache.UpgradeConfig_Effects);
+                    g_hFrostnadePlayerIsFrozen[victim]=CreateTimer(g_frostnadeUpgradeConfigCache.UpgradeConfig_Amount*level,Timer_OnFrostnadeDefrost,victim,TIMER_FLAG_NO_MAPCHANGE);
                 }
                 else // reduce the damage of victim
                 {
-                    new refund=RoundToNearest(dmg_health*g_frostnadeUpgradeConfigCache[UpgradeConfig_Percent]);
+                    new refund=RoundToNearest(dmg_health*g_frostnadeUpgradeConfigCache.UpgradeConfig_Percent);
                     SetEntityHealth(victim, health+refund);
                 }
         }
@@ -232,13 +232,13 @@ public frostnade_PlayerDeath(victim, attacker, const String:weapon[], bool:heads
     {
         KillTimer(g_hFrostnadePlayerIsFrozen[victim]);
         g_hFrostnadePlayerIsFrozen[victim]=INVALID_HANDLE;
-        Freeze(victim,false,g_frostnadeUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostnadeUpgradeConfigCache[UpgradeConfig_Effects]);
+        Freeze(victim,false,g_frostnadeUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostnadeUpgradeConfigCache.UpgradeConfig_Effects);
     }
 }
 
 public Action:Timer_OnFrostnadeDefrost(Handle:timer,any:client)
 {
-    Freeze(client,false,g_frostnadeUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_frostnadeUpgradeConfigCache[UpgradeConfig_Effects]);
+    Freeze(client,false,g_frostnadeUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_frostnadeUpgradeConfigCache.UpgradeConfig_Effects);
     g_hFrostnadePlayerIsFrozen[client]=INVALID_HANDLE;
     
     return Plugin_Stop;

@@ -30,7 +30,7 @@
  */
 new Module:g_modulemirrordmg;
 
-new g_mirrordmgUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_mirrordmgUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -38,27 +38,27 @@ new g_mirrordmgUpgradeConfigCache[UpgradeConfigs];
 mirrordmg_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "mirrordmg");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "MirrorDamage");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to deal a fraction of damage taken back to attacker");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "mirrordmg");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "MirrorDamage");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to deal a fraction of damage taken back to attacker");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 5;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 5;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulemirrordmg = ModuleMgr_Register(moduledata);
@@ -114,21 +114,21 @@ public KvCache:mirrordmgModule_ConfigCache(Handle:kv, sectionindex, const String
     // Read Upgrade config
     if(StrEqual(sectionname, "mirrordamage"))
     {
-        g_mirrordmgUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_mirrordmgUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_mirrordmgUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_mirrordmgUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_mirrordmgUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_mirrordmgUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
-        g_mirrordmgUpgradeConfigCache[UpgradeConfig_Suicide] = KvGetNum(kv, "suicide");
+        g_mirrordmgUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_mirrordmgUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_mirrordmgUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_mirrordmgUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_mirrordmgUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_mirrordmgUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
+        g_mirrordmgUpgradeConfigCache.UpgradeConfig_Suicide = KvGetNum(kv, "suicide");
 
-        if(g_mirrordmgUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_mirrordmgUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulemirrordmg);
 
-        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_TeamLock, g_mirrordmgUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_MaxLevel, g_mirrordmgUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_Cost, g_mirrordmgUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_iCost, g_mirrordmgUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_TeamLock, g_mirrordmgUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_MaxLevel, g_mirrordmgUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_Cost, g_mirrordmgUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulemirrordmg, ModuleData_iCost, g_mirrordmgUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulemirrordmg);
@@ -160,15 +160,15 @@ public mirrordmg_OnMapStart()
 public mirrordmg_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker))
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_mirrordmgUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_mirrordmgUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(victim,g_modulemirrordmg);
             if(level>0)
             {
-                new amount=GetClientHealth(attacker)-RoundToNearest(dmg_health*level*g_mirrordmgUpgradeConfigCache[UpgradeConfig_Percent]);
+                new amount=GetClientHealth(attacker)-RoundToNearest(dmg_health*level*g_mirrordmgUpgradeConfigCache.UpgradeConfig_Percent);
                 if(amount<1)
                 {
-                    if(g_mirrordmgUpgradeConfigCache[UpgradeConfig_Suicide]==0)
+                    if(g_mirrordmgUpgradeConfigCache.UpgradeConfig_Suicide==0)
                         amount=1;
                     else
                         amount=0;

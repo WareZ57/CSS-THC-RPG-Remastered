@@ -31,7 +31,7 @@
  */
 new Module:g_modulebouncyb;
 
-new g_bouncybUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_bouncybUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -39,27 +39,27 @@ new g_bouncybUpgradeConfigCache[UpgradeConfigs];
 bouncyb_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "bouncyb");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "BouncyBullets");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to push your enemies around by shooting them");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "bouncyb");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "BouncyBullets");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to push your enemies around by shooting them");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 15;
-    moduledata[ModuleData_iCost] = 20;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 15;
+    moduledata.ModuleData_iCost = 20;
 
     // Send this array of data to the module manager.
     g_modulebouncyb = ModuleMgr_Register(moduledata);
@@ -115,20 +115,20 @@ public KvCache:bouncybModule_ConfigCache(Handle:kv, sectionindex, const String:s
     // Read Upgrade config
     if(StrEqual(sectionname, "bouncybullets"))
     {
-        g_bouncybUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_bouncybUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_bouncybUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_bouncybUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_bouncybUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_bouncybUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_bouncybUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_bouncybUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_bouncybUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_bouncybUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_bouncybUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_bouncybUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_bouncybUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_bouncybUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulebouncyb);
 
-        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_TeamLock, g_bouncybUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_MaxLevel, g_bouncybUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_Cost, g_bouncybUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_iCost, g_bouncybUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_TeamLock, g_bouncybUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_MaxLevel, g_bouncybUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_Cost, g_bouncybUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulebouncyb, ModuleData_iCost, g_bouncybUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulebouncyb);
@@ -160,7 +160,7 @@ public bouncyb_OnMapStart()
 public bouncyb_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker))
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_bouncybUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_bouncybUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(attacker,g_modulebouncyb);
             new weapon_ok=StrContains("knife",weapon,false);
@@ -171,9 +171,9 @@ public bouncyb_PlayerHurt(victim, attacker, health, armor, const String:weapon[]
                 GetClientAbsOrigin(attacker,attackerloc);
                 CreateVecFromPoints(attackerloc,victimloc,fv);
                 Normalize(fv,velocity);
-                velocity[0]*=level*g_bouncybUpgradeConfigCache[UpgradeConfig_Amount];
-                velocity[1]*=level*g_bouncybUpgradeConfigCache[UpgradeConfig_Amount];
-                velocity[2]*=level*g_bouncybUpgradeConfigCache[UpgradeConfig_Amount];
+                velocity[0]*=level*g_bouncybUpgradeConfigCache.UpgradeConfig_Amount;
+                velocity[1]*=level*g_bouncybUpgradeConfigCache.UpgradeConfig_Amount;
+                velocity[2]*=level*g_bouncybUpgradeConfigCache.UpgradeConfig_Amount;
                 SetVelocityVector(victim,velocity);
             }
         }

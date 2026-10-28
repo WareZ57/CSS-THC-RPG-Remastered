@@ -224,8 +224,8 @@ SetSpawnHealth(client,amount)
 {
     if(IsValidPlayer(client))
     {
-        if(amount<=0||amount>g_CoreConfigCache[CoreConfig_maxspawnhp])
-            amount=g_CoreConfigCache[CoreConfig_maxspawnhp];
+        if(amount<=0||amount>g_CoreConfigCache.CoreConfig_maxspawnhp)
+            amount=g_CoreConfigCache.CoreConfig_maxspawnhp;
         g_iClientSpawnHealth[client]=amount;
         return 1;
     }
@@ -239,7 +239,7 @@ GetSpawnHealth(client)
     {
         new returnhealth=g_iClientSpawnHealth[client];
         if(returnhealth<=0)
-            returnhealth=g_CoreConfigCache[CoreConfig_maxspawnhp];
+            returnhealth=g_CoreConfigCache.CoreConfig_maxspawnhp;
         return returnhealth;
     }
     else
@@ -475,8 +475,8 @@ ResetPlayer(client)
         // reset global upgrade variables
         ResetUpgradeVariables(client);
         SetHurtXP(client,0);
-        if(!StrEqual(g_CoreConfigCache[CoreConfig_sound_reset], "off", false))
-            FakeClientCommandEx(client,"play %s", g_CoreConfigCache[CoreConfig_sound_reset]);
+        if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_reset, "off", false))
+            FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_reset);
         // insert player in array
         InitPlayer(client);
         // insert player in db

@@ -39,27 +39,27 @@ new g_<upgradeshortname>UpgradeConfigCache[UpgradeConfigs];
 <upgradeshortname>_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "<upgradeshortname>");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "<upgradename>");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "<description>");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "<upgradeshortname>");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "<upgradename>");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "<description>");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 5;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 5;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_module<upgradeshortname> = ModuleMgr_Register(moduledata);
@@ -146,18 +146,18 @@ public KvCache:<upgradeshortname>Module_ConfigCache(Handle:kv, sectionindex, con
     // Read Upgrade config
     if(StrEqual(sectionname, "<upgradeshortname>"))
     {
-        g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
+        g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
 
-        if(g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_Disable==1)
           ModuleMgr_Disable(g_module<upgradeshortname>);
 
-        ModuleMgr_WriteCell(g_module<upgradeshortname>, ModuleData_MaxLevel, g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_module<upgradeshortname>, ModuleData_Cost, g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_module<upgradeshortname>, ModuleData_iCost, g_<upgradeshortname>UpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_module<upgradeshortname>, ModuleData_MaxLevel, g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_module<upgradeshortname>, ModuleData_Cost, g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_module<upgradeshortname>, ModuleData_iCost, g_<upgradeshortname>UpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_module<upgradeshortname>);

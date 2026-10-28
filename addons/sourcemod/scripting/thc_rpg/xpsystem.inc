@@ -75,9 +75,9 @@ SetXP(client,amount,display)
     if(IsValidPlayer(client)&&amount!=0)
     {
         new isbot=IsFakeClient(client);
-        if(g_CoreConfigCache[CoreConfig_bot_enable]||!g_CoreConfigCache[CoreConfig_bot_enable]&&!isbot)
+        if(g_CoreConfigCache.CoreConfig_bot_enable||!g_CoreConfigCache.CoreConfig_bot_enable&&!isbot)
         {
-            if(g_CoreConfigCache[CoreConfig_bot_control]&&isbot)
+            if(g_CoreConfigCache.CoreConfig_bot_control&&isbot)
             {
                 new count=CountHumans();
                 if(!count)
@@ -87,13 +87,13 @@ SetXP(client,amount,display)
             LogMgr_Print(g_moduleCore, LogType_Debug, "SetXP", "ReqXP of client %d is %d XP", client, reqxp);
             new xp=GetXP(client);
             new newxp=xp+amount;
-            if(newxp>g_CoreConfigCache[CoreConfig_exp_max])
+            if(newxp>g_CoreConfigCache.CoreConfig_exp_max)
             {
-                newxp=g_CoreConfigCache[CoreConfig_exp_max];
+                newxp=g_CoreConfigCache.CoreConfig_exp_max;
                 amount=newxp-xp;
             }
             new newlevel=0;
-            if(xp<g_CoreConfigCache[CoreConfig_exp_max])
+            if(xp<g_CoreConfigCache.CoreConfig_exp_max)
             {
                 while(newxp>reqxp)
                 {
@@ -103,7 +103,7 @@ SetXP(client,amount,display)
                 while(newxp<0)
                 {
                     newlevel-=1;
-                    newxp=reqxp-g_CoreConfigCache[CoreConfig_exp_inc]-newxp;
+                    newxp=reqxp-g_CoreConfigCache.CoreConfig_exp_inc-newxp;
                 }
                 SetLevel(client,newlevel,display);
                 if(newxp<0)
@@ -125,7 +125,7 @@ SetXP(client,amount,display)
                 }
             }
             else
-                LogMgr_Print(g_moduleCore, LogType_Debug, "SetXP", "Client %d reached max XP, max XP is %d", client, g_CoreConfigCache[CoreConfig_exp_max]);
+                LogMgr_Print(g_moduleCore, LogType_Debug, "SetXP", "Client %d reached max XP, max XP is %d", client, g_CoreConfigCache.CoreConfig_exp_max);
             return 1;
         }
         else
@@ -175,19 +175,19 @@ SetReqXP(client,amount)
     if(IsValidPlayer(client))
     {
         new isbot=IsFakeClient(client);
-        if(g_CoreConfigCache[CoreConfig_bot_enable]||!g_CoreConfigCache[CoreConfig_bot_enable]&&!isbot)
+        if(g_CoreConfigCache.CoreConfig_bot_enable||!g_CoreConfigCache.CoreConfig_bot_enable&&!isbot)
         {
-            if(g_CoreConfigCache[CoreConfig_bot_control]&&isbot)
+            if(g_CoreConfigCache.CoreConfig_bot_control&&isbot)
             {
                 new count=CountHumans();
                 if(!count)
                     return -1;
             }
             new newreqxp=GetReqXP(client)+amount;
-            if(newreqxp<g_CoreConfigCache[CoreConfig_exp_start])
-                newreqxp=g_CoreConfigCache[CoreConfig_exp_start];
-            if(newreqxp>g_CoreConfigCache[CoreConfig_exp_max])
-                newreqxp=g_CoreConfigCache[CoreConfig_exp_max];
+            if(newreqxp<g_CoreConfigCache.CoreConfig_exp_start)
+                newreqxp=g_CoreConfigCache.CoreConfig_exp_start;
+            if(newreqxp>g_CoreConfigCache.CoreConfig_exp_max)
+                newreqxp=g_CoreConfigCache.CoreConfig_exp_max;
             new vecPosi=GetPlayerVectorPosition(client);
             if(vecPosi!=-1)
             {
@@ -209,10 +209,10 @@ SetStaticReqXP(client,amount)
 {
     if(IsValidPlayer(client))
     {
-        if(amount<g_CoreConfigCache[CoreConfig_exp_start])
-            amount=g_CoreConfigCache[CoreConfig_exp_start];
-        if(amount>g_CoreConfigCache[CoreConfig_exp_max])
-            amount=g_CoreConfigCache[CoreConfig_exp_max];
+        if(amount<g_CoreConfigCache.CoreConfig_exp_start)
+            amount=g_CoreConfigCache.CoreConfig_exp_start;
+        if(amount>g_CoreConfigCache.CoreConfig_exp_max)
+            amount=g_CoreConfigCache.CoreConfig_exp_max;
         new vecPosi=GetPlayerVectorPosition(client);
         if(vecPosi!=-1)
         {
@@ -245,9 +245,9 @@ SetLevel(client,amount,display)
     if(IsValidPlayer(client)&&amount!=0)
     {
         new isbot=IsFakeClient(client);
-        if(g_CoreConfigCache[CoreConfig_bot_enable]||!g_CoreConfigCache[CoreConfig_bot_enable]&&!isbot)
+        if(g_CoreConfigCache.CoreConfig_bot_enable||!g_CoreConfigCache.CoreConfig_bot_enable&&!isbot)
         {
-            if(g_CoreConfigCache[CoreConfig_bot_control]&&isbot)
+            if(g_CoreConfigCache.CoreConfig_bot_control&&isbot)
             {
                 new count=CountHumans();
                 if(!count)
@@ -264,8 +264,8 @@ SetLevel(client,amount,display)
             LogMgr_Print(g_moduleCore, LogType_Debug, "SetLevel", "Client %d is set to level %d, alternation is %d", client, newlevel, amount);
             if(amount!=0)
             {
-                SetCredits(client,g_CoreConfigCache[CoreConfig_credits_inc]*amount,display);
-                SetReqXP(client,g_CoreConfigCache[CoreConfig_exp_inc]*amount);
+                SetCredits(client,g_CoreConfigCache.CoreConfig_credits_inc*amount,display);
+                SetReqXP(client,g_CoreConfigCache.CoreConfig_exp_inc*amount);
                 //SavePlayerData(client); // Save player's data
                 decl String:name[64];
                 GetClientName(client,name,sizeof(name));
@@ -278,14 +278,14 @@ SetLevel(client,amount,display)
                     PlayLevelupSound(client);
                 }
                 // Check if bot went over maxlevel
-                if(isbot&&amount>0&&amount>=g_CoreConfigCache[CoreConfig_bot_maxlevel])
+                if(isbot&&amount>0&&amount>=g_CoreConfigCache.CoreConfig_bot_maxlevel)
                 {
                     ResetPlayer(client);
                     for(new x=1;x<=MaxClients;x++)
                         if(IsClientInGame(x))
                         {
                             LogMgr_Print(g_moduleCore, LogType_Debug, "SetLevel", "Bot %s reached maxlevel, stats got reset", name);
-                            TransMgr_PrintText(x, MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Bot reset stats", name, g_CoreConfigCache[CoreConfig_bot_maxlevel]);
+                            TransMgr_PrintText(x, MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Bot reset stats", name, g_CoreConfigCache.CoreConfig_bot_maxlevel);
                         }
                 }
             }
@@ -338,9 +338,9 @@ SetCredits(client,amount,display)
     if(IsValidPlayer(client)&&amount!=0)
     {
         new isbot=IsFakeClient(client);
-        if(g_CoreConfigCache[CoreConfig_bot_enable]||!g_CoreConfigCache[CoreConfig_bot_enable]&&!isbot)
+        if(g_CoreConfigCache.CoreConfig_bot_enable||!g_CoreConfigCache.CoreConfig_bot_enable&&!isbot)
         {
-            if(g_CoreConfigCache[CoreConfig_bot_control]&&isbot)
+            if(g_CoreConfigCache.CoreConfig_bot_control&&isbot)
             {
                 new count=CountHumans();
                 if(!count)
@@ -403,15 +403,15 @@ GetCredits(client)
 
 TeamWinXP(team)
 {
-    if(g_CoreConfigCache[CoreConfig_freeforall]==0)
+    if(g_CoreConfigCache.CoreConfig_freeforall==0)
     {
         for(new x=1;x<=MaxClients;x++)
             if(IsValidPlayer(x))
                 if(IsPlayerAlive(x)&&GetClientTeam(x)==team)
-                    if(g_CoreConfigCache[CoreConfig_exp_mode]==0)
-                        SetXP(x,RoundToNearest(TeamRatio(team)*GetClientFrags(x)*g_CoreConfigCache[CoreConfig_exp_teamwin]),true);
+                    if(g_CoreConfigCache.CoreConfig_exp_mode==0)
+                        SetXP(x,RoundToNearest(TeamRatio(team)*GetClientFrags(x)*g_CoreConfigCache.CoreConfig_exp_teamwin),true);
                     else
-                        SetXP(x,RoundToNearest(g_CoreConfigCache[CoreConfig_exp_teamwin]),true);
+                        SetXP(x,RoundToNearest(g_CoreConfigCache.CoreConfig_exp_teamwin),true);
                     
         return 1;
     }

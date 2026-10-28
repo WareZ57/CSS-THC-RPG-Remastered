@@ -92,6 +92,19 @@ new g_iEMAllocatedIndexes[1];
  */
 new Handle:g_hEventModuleCache[sizeof(g_EMEvents)];
 
+/**
+ * Event forward function of every module for every event, indexed by module identifier.
+ * (Function values can't be stored in the any-typed module data arrays any more.)
+ */
+#define EM_MAX_MODULES 64
+
+/**
+ * String event values are copied out of the any-typed event data into these buffers (see Project_CellsToString).
+ */
+#define EM_MAX_VALUES 8
+#define EM_STRING_BYTES 512
+new Function:g_EMEventFuncs[EM_MAX_MODULES][sizeof(g_EMEvents)];
+
 // **********************************************
 //                 Forwards
 // **********************************************
@@ -110,6 +123,11 @@ EventMgr_OnPluginStart()
     // Initialize the arrays that will be stored for later iteration.
     for (new eindex = 0; eindex < sizeof(g_hEventModuleCache); eindex++)
         g_hEventModuleCache[eindex] = CreateArray();
+    
+    // No module has an event forward yet.
+    for (new mindex = 0; mindex < EM_MAX_MODULES; mindex++)
+        for (new eindex = 0; eindex < sizeof(g_EMEvents); eindex++)
+            g_EMEventFuncs[mindex][eindex] = INVALID_FUNCTION;
 }
 
 /**
@@ -131,8 +149,9 @@ stock EventMgr_OnModuleRegister(Handle:adtModule)
 {
     // Push an array that has space for the max number of events the project can have as the "Function" type to the module's data array.
     // This is being pushed into our allocated space for event function data.
-    new Function:funcProjectEvents[sizeof(g_EMEvents)];
-    PushArrayArray(adtModule, funcProjectEvents[0], sizeof(funcProjectEvents));
+    // (The functions themselves are in g_EMEventFuncs; this keeps the allocated index in use.)
+    new placeholder[sizeof(g_EMEvents)];
+    PushArrayArray(adtModule, placeholder, sizeof(placeholder));
 }
 
 /**
@@ -441,6 +460,9 @@ stock Action:EventMgr_Forward(ProjectEvent:eventid, any:eventdata[][], numValues
     new Module:module;
     new Action:result;
     new Action:finalresult = Plugin_Continue;
+    decl String:strdata[EM_MAX_VALUES][EM_STRING_BYTES];
+    if (numValues > EM_MAX_VALUES)
+        ThrowError("[Event Manager] Too many event values (%d, max %d).", numValues, EM_MAX_VALUES);
     
     // Loop through all the modules.
     new count = GetArraySize(g_hEventModuleCache[eventid]);
@@ -488,8 +510,16 @@ stock Action:EventMgr_Forward(ProjectEvent:eventid, any:eventdata[][], numValues
                 case DataType_FloatRef:     Call_PushFloatRef(Float:eventdata[x][0]);
                 case DataType_Array:        Call_PushArray(eventdata[x], size);
                 case DataType_ArrayRef:     Call_PushArrayEx(eventdata[x], size, SM_PARAM_COPYBACK);
-                case DataType_String:       Call_PushString(eventdata[x]);
-                case DataType_StringRef:    Call_PushStringEx(eventdata[x], size, SM_PARAM_STRING_UTF8|SM_PARAM_STRING_COPY, SM_PARAM_COPYBACK);
+                case DataType_String:
+                {
+                    Project_CellsToString(eventdata[x], size, strdata[x], sizeof(strdata[]));
+                    Call_PushString(strdata[x]);
+                }
+                case DataType_StringRef:
+                {
+                    Project_CellsToString(eventdata[x], size, strdata[x], sizeof(strdata[]));
+                    Call_PushStringEx(strdata[x], sizeof(strdata[]), SM_PARAM_STRING_UTF8|SM_PARAM_STRING_COPY, SM_PARAM_COPYBACK);
+                }
             }
         }
         
@@ -501,6 +531,13 @@ stock Action:EventMgr_Forward(ProjectEvent:eventid, any:eventdata[][], numValues
         
         // Call the function.
         Call_Finish(result);
+        
+        // Copy back the strings the function may have changed.
+        for (new x = 0; x < numValues; x++)
+        {
+            if (eventdatatypes[x] == DataType_StringRef)
+                Project_StringToCells(eventdata[x], size, strdata[x]);
+        }
         
         #if defined DEBUG_EVENTS
             LogMessage("EVENT DEBUGGER: Event %s: Module: %s AFTER CALLING", g_EMEvents[_:eventid], modulefullname);
@@ -551,6 +588,9 @@ stock Module:EventMgr_GetEventOwner()
 public any:EventMgr_ForwardToPlugins(Handle:hForward, any:eventdata[][], numValues, size, EventDataTypes:eventdatatypes[])
 {
     new Action:result;
+    decl String:strdata[EM_MAX_VALUES][EM_STRING_BYTES];
+    if (numValues > EM_MAX_VALUES)
+        ThrowError("[Event Manager] Too many event values (%d, max %d).", numValues, EM_MAX_VALUES);
     
     // Call the event forward.
     Call_StartForward(hForward);
@@ -567,11 +607,26 @@ public any:EventMgr_ForwardToPlugins(Handle:hForward, any:eventdata[][], numValu
             case DataType_FloatRef:     Call_PushFloatRef(Float:eventdata[x][0]);
             case DataType_Array:        Call_PushArray(eventdata[x], size);
             case DataType_ArrayRef:     Call_PushArrayEx(eventdata[x], size, SM_PARAM_COPYBACK);
-            case DataType_String:       Call_PushString(eventdata[x]);
-            case DataType_StringRef:    Call_PushStringEx(eventdata[x], size, 0, SM_PARAM_COPYBACK);
+            case DataType_String:
+            {
+                Project_CellsToString(eventdata[x], size, strdata[x], sizeof(strdata[]));
+                Call_PushString(strdata[x]);
+            }
+            case DataType_StringRef:
+            {
+                Project_CellsToString(eventdata[x], size, strdata[x], sizeof(strdata[]));
+                Call_PushStringEx(strdata[x], sizeof(strdata[]), 0, SM_PARAM_COPYBACK);
+            }
         }
     }
     Call_Finish(result);
+    
+    // Copy back the strings the forward may have changed.
+    for (new x = 0; x < numValues; x++)
+    {
+        if (eventdatatypes[x] == DataType_StringRef)
+            Project_StringToCells(eventdata[x], size, strdata[x]);
+    }
     return result;
 }
 
@@ -640,7 +695,8 @@ stock EventMgr_PrintPriority(ProjectEvent:eventid)
  */
 stock EventMgr_ReadAllFuncData(Module:module, Function:eventfuncdata[PROJECT_MAX_EVENTS])
 {
-    GetArrayArray(ModuleMgr_GetModuleArray(module), EVENT_DATA_FUNCTION, eventfuncdata[0], sizeof(eventfuncdata));
+    for (new eindex = 0; eindex < sizeof(eventfuncdata); eindex++)
+        eventfuncdata[eindex] = g_EMEventFuncs[EventMgr_ModuleIndex(module)][eindex];
 }
 
 /**
@@ -650,19 +706,10 @@ stock EventMgr_ReadAllFuncData(Module:module, Function:eventfuncdata[PROJECT_MAX
  */
 stock EventMgr_ResetFuncData(Module:module)
 {
-    // Read all the event function data.
-    new Function:eventfuncdata[sizeof(g_EMEvents)];
-    EventMgr_ReadAllFuncData(module, eventfuncdata);
-    
-    // Loop through all events.
-    for (new eindex = 0; eindex < sizeof(eventfuncdata); eindex++)
-    {
-        // Reset the function ID to invalid.
-        eventfuncdata[eindex] = INVALID_FUNCTION;
-    }
-    
-    // Overwrite the old array with the modified one.
-    SetArrayArray(ModuleMgr_GetModuleArray(module), EVENT_DATA_FUNCTION, eventfuncdata[0], sizeof(eventfuncdata));
+    // Reset the function ID of every event to invalid.
+    new mindex = EventMgr_ModuleIndex(module);
+    for (new eindex = 0; eindex < sizeof(g_EMEvents); eindex++)
+        g_EMEventFuncs[mindex][eindex] = INVALID_FUNCTION;
 }
 
 /**
@@ -675,11 +722,8 @@ stock EventMgr_ResetFuncData(Module:module)
  */
 stock Function:EventMgr_ReadFuncValue(Module:module, ProjectEvent:eventid)
 {
-    new Function:eventfuncdata[sizeof(g_EMEvents)];
-    EventMgr_ReadAllFuncData(module, eventfuncdata);
-    
-    // Return event's enable value.
-    return eventfuncdata[_:eventid];
+    // Return event's forward function.
+    return g_EMEventFuncs[EventMgr_ModuleIndex(module)][_:eventid];
 }
 
 /**
@@ -691,13 +735,16 @@ stock Function:EventMgr_ReadFuncValue(Module:module, ProjectEvent:eventid)
  */
 stock EventMgr_WriteFuncValue(Module:module, ProjectEvent:eventid, Function:func)
 {
-    // Read all the module data.
-    new Function:eventfuncdata[sizeof(g_EMEvents)];
-    EventMgr_ReadAllFuncData(module, eventfuncdata);
-    
     // Write the new function ID.
-    eventfuncdata[_:eventid] = func;
-    
-    // Overwrite the old array with the modified one.
-    SetArrayArray(ModuleMgr_GetModuleArray(module), EVENT_DATA_FUNCTION, eventfuncdata[0], sizeof(eventfuncdata));
+    g_EMEventFuncs[EventMgr_ModuleIndex(module)][_:eventid] = func;
+}
+
+/**
+ * Index of a module in g_EMEventFuncs.
+ */
+stock EventMgr_ModuleIndex(Module:module)
+{
+    if (_:module < 0 || _:module >= EM_MAX_MODULES)
+        ThrowError("[Event Manager] Module %d is out of range (max %d modules).", module, EM_MAX_MODULES);
+    return _:module;
 }

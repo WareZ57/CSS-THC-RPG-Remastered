@@ -31,7 +31,7 @@
  */
 new Module:g_modulespeed;
 
-new g_speedUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_speedUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -39,27 +39,27 @@ new g_speedUpgradeConfigCache[UpgradeConfigs];
 speed_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "speed");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Speed+");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain HP until health is fully replenished");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "speed");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Speed+");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain HP until health is fully replenished");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
     
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 6;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 6;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulespeed = ModuleMgr_Register(moduledata);
@@ -121,20 +121,20 @@ public KvCache:speedModule_ConfigCache(Handle:kv, sectionindex, const String:sec
     // Read Upgrade config
     if(StrEqual(sectionname, "speed"))
     {
-        g_speedUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_speedUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_speedUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_speedUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_speedUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_speedUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
+        g_speedUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_speedUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_speedUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_speedUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_speedUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_speedUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
 
-        if(g_speedUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_speedUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulespeed);
 
-        ModuleMgr_WriteCell(g_modulespeed, ModuleData_TeamLock, g_speedUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulespeed, ModuleData_MaxLevel, g_speedUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulespeed, ModuleData_Cost, g_speedUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulespeed, ModuleData_iCost, g_speedUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulespeed, ModuleData_TeamLock, g_speedUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulespeed, ModuleData_MaxLevel, g_speedUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulespeed, ModuleData_Cost, g_speedUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulespeed, ModuleData_iCost, g_speedUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulespeed);
@@ -234,10 +234,10 @@ public speed_OnUpgradeSell(client, level)
 public speed_Action(client, level)
 {
     if(IsValidPlayer(client))
-        if(GetClientTeam(client)!=g_speedUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(client)!=g_speedUpgradeConfigCache.UpgradeConfig_TeamLock)
             if(level>0)
             {
-                new Float:amount=GetSpawnSpeed(client)+(level*g_speedUpgradeConfigCache[UpgradeConfig_Percent]);
+                new Float:amount=GetSpawnSpeed(client)+(level*g_speedUpgradeConfigCache.UpgradeConfig_Percent);
                 SetModifiedSpeed(client, amount);
                 SetEntPropFloat(client, Prop_Data, "m_flLaggedMovementValue", amount);
             }

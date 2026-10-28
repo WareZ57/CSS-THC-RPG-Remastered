@@ -31,7 +31,7 @@
  */
 new Module:g_modulestealth;
 
-new g_stealthUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_stealthUpgradeConfigCache;
 
 /**
  * Plugin is loading.
@@ -40,27 +40,27 @@ new g_stealthUpgradeConfigCache[UpgradeConfigs];
 stealth_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "stealth");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Stealth");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to become more invisible");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "stealth");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Stealth");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to become more invisible");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 15;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 15;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulestealth = ModuleMgr_Register(moduledata);
@@ -123,20 +123,20 @@ public KvCache:stealthModule_ConfigCache(Handle:kv, sectionindex, const String:s
     // Read Upgrade config
     if(StrEqual(sectionname, "stealth"))
     {
-        g_stealthUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_stealthUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_stealthUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_stealthUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_stealthUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_stealthUpgradeConfigCache[UpgradeConfig_MinAlpha] = KvGetNum(kv, "minalpha");
+        g_stealthUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_stealthUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_stealthUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_stealthUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_stealthUpgradeConfigCache.UpgradeConfig_MinAlpha = KvGetNum(kv, "minalpha");
 
-        if(g_stealthUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_stealthUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulestealth);
 
-        ModuleMgr_WriteCell(g_modulestealth, ModuleData_TeamLock, g_stealthUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulestealth, ModuleData_MaxLevel, g_stealthUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulestealth, ModuleData_Cost, g_stealthUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulestealth, ModuleData_iCost, g_stealthUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulestealth, ModuleData_TeamLock, g_stealthUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulestealth, ModuleData_MaxLevel, g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulestealth, ModuleData_Cost, g_stealthUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulestealth, ModuleData_iCost, g_stealthUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulestealth);
@@ -248,12 +248,12 @@ public stealth_OnGameFrame()
 
 public stealth_Action(client, level)
 {
-    if(GetClientTeam(client)!=g_stealthUpgradeConfigCache[UpgradeConfig_TeamLock])
+    if(GetClientTeam(client)!=g_stealthUpgradeConfigCache.UpgradeConfig_TeamLock)
         if(level>0)
         {
-            new alpha=(255/g_stealthUpgradeConfigCache[UpgradeConfig_MaxLevel])*(g_stealthUpgradeConfigCache[UpgradeConfig_MaxLevel]-level);
-            if(alpha<g_stealthUpgradeConfigCache[UpgradeConfig_MinAlpha])
-                alpha=g_stealthUpgradeConfigCache[UpgradeConfig_MinAlpha];
+            new alpha=(255/g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel)*(g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel-level);
+            if(alpha<g_stealthUpgradeConfigCache.UpgradeConfig_MinAlpha)
+                alpha=g_stealthUpgradeConfigCache.UpgradeConfig_MinAlpha;
             SetColor(client,-1,-1,-1,alpha);
         }
 }

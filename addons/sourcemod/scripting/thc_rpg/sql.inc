@@ -156,11 +156,11 @@ InsertPlayer(client)
             ModuleMgr_ReadString(upgrade, ModuleData_ShortName, shortname, sizeof(shortname));
             Format(buffer,sizeof(buffer),"%s,%s_l",buffer,shortname,shortname);
         }
-        Format(buffer,sizeof(buffer),"%s) VALUES ('%s','%s','0','%d','1','%d','%s'",buffer,uniqueid,clientname,g_CoreConfigCache[CoreConfig_exp_start],g_CoreConfigCache[CoreConfig_credits_start],PROJECT_VERSION);
+        Format(buffer,sizeof(buffer),"%s) VALUES ('%s','%s','0','%d','1','%d','%s'",buffer,uniqueid,clientname,g_CoreConfigCache.CoreConfig_exp_start,g_CoreConfigCache.CoreConfig_credits_start,PROJECT_VERSION);
         SetStaticXP(client,0);
-        SetStaticReqXP(client,g_CoreConfigCache[CoreConfig_exp_start]);
+        SetStaticReqXP(client,g_CoreConfigCache.CoreConfig_exp_start);
         SetStaticLevel(client,1);
-        SetStaticCredits(client,g_CoreConfigCache[CoreConfig_credits_start]);
+        SetStaticCredits(client,g_CoreConfigCache.CoreConfig_credits_start);
         for(new moduleindex=1;moduleindex<MODULE_COUNT;moduleindex++)
         {
             // Read moduleindex as a Module type.

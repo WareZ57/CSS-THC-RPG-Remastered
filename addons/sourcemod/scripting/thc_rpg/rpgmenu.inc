@@ -27,7 +27,7 @@
  
 #pragma semicolon 1
 
-#define THC_RPG_VIPFLAGS ReadFlagString(g_CoreConfigCache[CoreConfig_vip_flags])
+#define THC_RPG_VIPFLAGS ReadFlagString(g_CoreConfigCache.CoreConfig_vip_flags)
 
 RPGMenu(client)
 {
@@ -184,7 +184,7 @@ SellMenu(client,firstitem)
         else if(level>0)
         {
             new cost=GetUpgradeConfigCost(upgrade)+((level-1)*GetUpgradeConfigiCost(upgrade));
-            new refund=RoundToNearest(cost*g_CoreConfigCache[CoreConfig_save_percent]);
+            new refund=RoundToNearest(cost*g_CoreConfigCache.CoreConfig_save_percent);
             Format(item,sizeof(item), "%T", "upgrade_sell",client,upgradename,GetPlayerUpgradeLevel(client,upgrade),GetUpgradeConfigMaxLevel(upgrade),refund);
             AddMenuItem(menu_sell,upgradeid,item);
         }

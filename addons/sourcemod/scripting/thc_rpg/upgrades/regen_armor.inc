@@ -31,7 +31,7 @@
  */
 new Module:g_moduleregen_armor;
 
-new g_regen_armorUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_regen_armorUpgradeConfigCache;
 
 new bool:g_bPlayerIsRegeneratingArmor[MAXPLAYERS+1];
 
@@ -41,27 +41,27 @@ new bool:g_bPlayerIsRegeneratingArmor[MAXPLAYERS+1];
 regen_armor_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "regen_armor");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "RegenerateArmor");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain armor until it is fully replenished");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "regen_armor");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "RegenerateArmor");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain armor until it is fully replenished");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 5;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 5;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_moduleregen_armor = ModuleMgr_Register(moduledata);
@@ -118,21 +118,21 @@ public KvCache:regen_armorModule_ConfigCache(Handle:kv, sectionindex, const Stri
     // Read Upgrade config
     if(StrEqual(sectionname, "regen_armor"))
     {
-        g_regen_armorUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_regen_armorUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_regen_armorUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_regen_armorUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_regen_armorUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_regen_armorUpgradeConfigCache[UpgradeConfig_Interval] = KvGetFloat(kv, "interval");
-        g_regen_armorUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_regen_armorUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_regen_armorUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_regen_armorUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_regen_armorUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_regen_armorUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_regen_armorUpgradeConfigCache.UpgradeConfig_Interval = KvGetFloat(kv, "interval");
+        g_regen_armorUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_regen_armorUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_regen_armorUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_moduleregen_armor);
 
-        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_TeamLock, g_regen_armorUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_MaxLevel, g_regen_armorUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_Cost, g_regen_armorUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_iCost, g_regen_armorUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_TeamLock, g_regen_armorUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_MaxLevel, g_regen_armorUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_Cost, g_regen_armorUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduleregen_armor, ModuleData_iCost, g_regen_armorUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduleregen_armor);
@@ -175,11 +175,11 @@ public regen_armor_PlayerSpawn(client)
 public regen_armor_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(victim)
-        if(GetClientTeam(victim)!=g_regen_armorUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(victim)!=g_regen_armorUpgradeConfigCache.UpgradeConfig_TeamLock)
             if(GetPlayerUpgradeLevel(victim,g_moduleregen_armor)&&!g_bPlayerIsRegeneratingArmor[victim])
             {
                 g_bPlayerIsRegeneratingArmor[victim]=true;
-                CreateTimer(g_regen_armorUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnRegen_armorInterval,victim,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                CreateTimer(g_regen_armorUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnRegen_armorInterval,victim,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
             }
 }
 
@@ -187,7 +187,7 @@ public Action:Timer_OnRegen_armorInterval(Handle:timer,any:client)
 {
     if(IsClientInGame(client)&&g_bPlayerIsRegeneratingArmor[client])
     {
-        new amount=GetClientArmor(client)+RoundToNearest(g_regen_armorUpgradeConfigCache[UpgradeConfig_Amount]*GetPlayerUpgradeLevel(client,g_moduleregen_armor));
+        new amount=GetClientArmor(client)+RoundToNearest(g_regen_armorUpgradeConfigCache.UpgradeConfig_Amount*GetPlayerUpgradeLevel(client,g_moduleregen_armor));
         if(amount>100)
         {
             g_bPlayerIsRegeneratingArmor[client]=false;

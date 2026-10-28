@@ -31,7 +31,7 @@
  */
 new Module:g_moduleicestab;
 
-new g_icestabUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_icestabUpgradeConfigCache;
 
 new Handle:g_hIcestabPlayerIsFrozen[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -43,27 +43,27 @@ new g_iIcestabAttacker[MAXPLAYERS+1];
 icestab_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "icestab");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "IceStab");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to freeze your enemy by stabbing him");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "icestab");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "IceStab");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to freeze your enemy by stabbing him");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 3;
-    moduledata[ModuleData_Cost] = 20;
-    moduledata[ModuleData_iCost] = 30;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 3;
+    moduledata.ModuleData_Cost = 20;
+    moduledata.ModuleData_iCost = 30;
 
     // Send this array of data to the module manager.
     g_moduleicestab = ModuleMgr_Register(moduledata);
@@ -125,23 +125,23 @@ public KvCache:icestabModule_ConfigCache(Handle:kv, sectionindex, const String:s
     // Read Upgrade config
     if(StrEqual(sectionname, "icestab"))
     {
-        g_icestabUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_icestabUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_icestabUpgradeConfigCache[UpgradeConfig_Effects] = KvGetNum(kv, "effects");
-        g_icestabUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_icestabUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_icestabUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_icestabUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
-        g_icestabUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
-        g_icestabUpgradeConfigCache[UpgradeConfig_TotalFreeze] = KvGetNum(kv, "totalfreeze");
+        g_icestabUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_icestabUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_icestabUpgradeConfigCache.UpgradeConfig_Effects = KvGetNum(kv, "effects");
+        g_icestabUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_icestabUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_icestabUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_icestabUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
+        g_icestabUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
+        g_icestabUpgradeConfigCache.UpgradeConfig_TotalFreeze = KvGetNum(kv, "totalfreeze");
 
-        if(g_icestabUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_icestabUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_moduleicestab);
 
-        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_TeamLock, g_icestabUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_MaxLevel, g_icestabUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_Cost, g_icestabUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_iCost, g_icestabUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_TeamLock, g_icestabUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_MaxLevel, g_icestabUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_Cost, g_icestabUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduleicestab, ModuleData_iCost, g_icestabUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduleicestab);
@@ -184,7 +184,7 @@ public icestab_PlayerSpawn(client)
     {
         KillTimer(g_hIcestabPlayerIsFrozen[client]);
         g_hIcestabPlayerIsFrozen[client]=INVALID_HANDLE;
-        Freeze(client,false,g_icestabUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_icestabUpgradeConfigCache[UpgradeConfig_Effects]);
+        Freeze(client,false,g_icestabUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_icestabUpgradeConfigCache.UpgradeConfig_Effects);
     }
 }
 
@@ -203,7 +203,7 @@ public icestab_PlayerSpawn(client)
 public icestab_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker)&&g_iIcestabAttacker[attacker]!=victim)
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_firenadeUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_firenadeUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(attacker,g_moduleicestab);
             if(level>0&&(StrEqual(weapon,"knife",false)==true))
@@ -212,12 +212,12 @@ public icestab_PlayerHurt(victim, attacker, health, armor, const String:weapon[]
                 // Freeze the player
                 if(g_hIcestabPlayerIsFrozen[victim]==INVALID_HANDLE)
                 {
-                    Freeze(victim,true,g_icestabUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_icestabUpgradeConfigCache[UpgradeConfig_Effects]);
-                    g_hIcestabPlayerIsFrozen[victim]=CreateTimer(level*g_icestabUpgradeConfigCache[UpgradeConfig_Amount],Timer_OnIcestabDefrost,victim,TIMER_FLAG_NO_MAPCHANGE);
+                    Freeze(victim,true,g_icestabUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_icestabUpgradeConfigCache.UpgradeConfig_Effects);
+                    g_hIcestabPlayerIsFrozen[victim]=CreateTimer(level*g_icestabUpgradeConfigCache.UpgradeConfig_Amount,Timer_OnIcestabDefrost,victim,TIMER_FLAG_NO_MAPCHANGE);
                 }
                 else // reduce the damage of victim
                 {
-                    new refund=RoundToNearest(dmg_health*g_icestabUpgradeConfigCache[UpgradeConfig_Percent]);
+                    new refund=RoundToNearest(dmg_health*g_icestabUpgradeConfigCache.UpgradeConfig_Percent);
                     SetEntityHealth(victim, health+refund);
                 }
             }
@@ -238,14 +238,14 @@ public icestab_PlayerDeath(victim, attacker, const String:weapon[], bool:headsho
     {
         KillTimer(g_hIcestabPlayerIsFrozen[victim]);
         g_hIcestabPlayerIsFrozen[victim]=INVALID_HANDLE;
-        Freeze(victim,false,g_icestabUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_icestabUpgradeConfigCache[UpgradeConfig_Effects]);
+        Freeze(victim,false,g_icestabUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_icestabUpgradeConfigCache.UpgradeConfig_Effects);
         g_iIcestabAttacker[victim]=0;
     }
 }
 
 public Action:Timer_OnIcestabDefrost(Handle:timer,any:client)
 {
-    Freeze(client,false,g_icestabUpgradeConfigCache[UpgradeConfig_TotalFreeze],g_icestabUpgradeConfigCache[UpgradeConfig_Effects]);
+    Freeze(client,false,g_icestabUpgradeConfigCache.UpgradeConfig_TotalFreeze,g_icestabUpgradeConfigCache.UpgradeConfig_Effects);
     g_hIcestabPlayerIsFrozen[client]=INVALID_HANDLE;
     g_iIcestabAttacker[client]=0;
     

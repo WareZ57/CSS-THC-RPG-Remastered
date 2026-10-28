@@ -31,7 +31,7 @@
  */
 // IS DEFINED IN PROJECT.INC
 
-new g_firenadeUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_firenadeUpgradeConfigCache;
 
 new Handle:g_hFirenadePlayerIsOnFire[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -41,28 +41,28 @@ new Handle:g_hFirenadePlayerIsOnFire[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 firenade_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "firenade");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "FireNade");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to light your enemies on fire with a HE grenade");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "firenade");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "FireNade");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to light your enemies on fire with a HE grenade");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = g_modulefrostnade;
     interlocks[1] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
 
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 10;
-    moduledata[ModuleData_Cost] = 10;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 10;
+    moduledata.ModuleData_Cost = 10;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_modulefirenade = ModuleMgr_Register(moduledata);
@@ -121,20 +121,20 @@ public KvCache:firenadeModule_ConfigCache(Handle:kv, sectionindex, const String:
     // Read Upgrade config
     if(StrEqual(sectionname, "firenade"))
     {
-        g_firenadeUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_firenadeUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_firenadeUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_firenadeUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_firenadeUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_firenadeUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_firenadeUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_firenadeUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_firenadeUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_firenadeUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_firenadeUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_firenadeUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_firenadeUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_firenadeUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulefirenade);
 
-        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_TeamLock, g_firenadeUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_MaxLevel, g_firenadeUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_Cost, g_firenadeUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_iCost, g_firenadeUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_TeamLock, g_firenadeUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_MaxLevel, g_firenadeUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_Cost, g_firenadeUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulefirenade, ModuleData_iCost, g_firenadeUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulefirenade);
@@ -196,7 +196,7 @@ public firenade_PlayerSpawn(client)
 public firenade_PlayerHurt(victim, attacker, health, armor, const String:weapon[], dmg_health, dmg_armor, hitgroup)
 {
     if(AreValidPlayers(victim,attacker))
-        if(AreValidTeams(victim,attacker,g_CoreConfigCache[CoreConfig_freeforall],g_firenadeUpgradeConfigCache[UpgradeConfig_TeamLock]))
+        if(AreValidTeams(victim,attacker,g_CoreConfigCache.CoreConfig_freeforall,g_firenadeUpgradeConfigCache.UpgradeConfig_TeamLock))
         {
             new level=GetPlayerUpgradeLevel(attacker,g_modulefirenade);
             if(level>0&&(StrEqual(weapon,"hegrenade",false)==true))
@@ -216,8 +216,8 @@ public firenade_PlayerHurt(victim, attacker, health, armor, const String:weapon[
                 }
                 else
                 {
-                    IgniteEntity(victim,level*g_firenadeUpgradeConfigCache[UpgradeConfig_Amount],false,10.0,false);
-                    g_hFirenadePlayerIsOnFire[victim] = CreateTimer(level*g_firenadeUpgradeConfigCache[UpgradeConfig_Amount], Timer_OnFirenExtinguish, victim, TIMER_FLAG_NO_MAPCHANGE);
+                    IgniteEntity(victim,level*g_firenadeUpgradeConfigCache.UpgradeConfig_Amount,false,10.0,false);
+                    g_hFirenadePlayerIsOnFire[victim] = CreateTimer(level*g_firenadeUpgradeConfigCache.UpgradeConfig_Amount, Timer_OnFirenExtinguish, victim, TIMER_FLAG_NO_MAPCHANGE);
                 }
             }
         }

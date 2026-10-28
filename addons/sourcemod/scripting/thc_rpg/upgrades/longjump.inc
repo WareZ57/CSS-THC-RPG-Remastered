@@ -31,7 +31,7 @@
  */
 new Module:g_modulelongjump;
 
-new g_longjumpUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_longjumpUpgradeConfigCache;
 
 /**
  * Register this module.
@@ -39,27 +39,27 @@ new g_longjumpUpgradeConfigCache[UpgradeConfigs];
 longjump_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "longjump");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "LongJump");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to jump a longer distance");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "longjump");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "LongJump");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to jump a longer distance");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 20;
-    moduledata[ModuleData_iCost] = 15;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 20;
+    moduledata.ModuleData_iCost = 15;
 
     // Send this array of data to the module manager.
     g_modulelongjump = ModuleMgr_Register(moduledata);
@@ -115,21 +115,21 @@ public KvCache:longjumpModule_ConfigCache(Handle:kv, sectionindex, const String:
     // Read Upgrade config
     if(StrEqual(sectionname, "longjump"))
     {
-        g_longjumpUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_longjumpUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_longjumpUpgradeConfigCache[UpgradeConfig_Effects] = KvGetNum(kv, "effects");
-        g_longjumpUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_longjumpUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_longjumpUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_longjumpUpgradeConfigCache[UpgradeConfig_Percent] = KvGetFloat(kv, "percent");
+        g_longjumpUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_longjumpUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_longjumpUpgradeConfigCache.UpgradeConfig_Effects = KvGetNum(kv, "effects");
+        g_longjumpUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_longjumpUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_longjumpUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_longjumpUpgradeConfigCache.UpgradeConfig_Percent = KvGetFloat(kv, "percent");
 
-        if(g_longjumpUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_longjumpUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulelongjump);
 
-        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_TeamLock, g_longjumpUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_MaxLevel, g_longjumpUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_Cost, g_longjumpUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_iCost, g_longjumpUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_TeamLock, g_longjumpUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_MaxLevel, g_longjumpUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_Cost, g_longjumpUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulelongjump, ModuleData_iCost, g_longjumpUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulelongjump);
@@ -154,19 +154,19 @@ public longjump_OnMapStart()
 public longjump_PlayerJump(client)
 {
     if(IsValidPlayer(client))
-        if(GetClientTeam(client)!=g_longjumpUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(client)!=g_longjumpUpgradeConfigCache.UpgradeConfig_TeamLock)
         {
             new level=GetPlayerUpgradeLevel(client,g_modulelongjump);
             if(level>0)
             {
                 new Float:velocity[3]={0.0,0.0,0.0};
                 GetHorizontalVelocity(client,velocity);
-                velocity[0]+=velocity[0]*level*g_longjumpUpgradeConfigCache[UpgradeConfig_Percent];
-                velocity[1]+=velocity[1]*level*g_longjumpUpgradeConfigCache[UpgradeConfig_Percent];
+                velocity[0]+=velocity[0]*level*g_longjumpUpgradeConfigCache.UpgradeConfig_Percent;
+                velocity[1]+=velocity[1]*level*g_longjumpUpgradeConfigCache.UpgradeConfig_Percent;
                 SetVelocityVector(client,velocity);
 
                 // Make fire-colored beam that follows the player
-                if(g_longjumpUpgradeConfigCache[UpgradeConfig_Effects])
+                if(g_longjumpUpgradeConfigCache.UpgradeConfig_Effects)
                 {
                     new color[4]={255,127,0,127};
                     BeamFollowEffect("@all",client,0.3,1.0,1.0,color);

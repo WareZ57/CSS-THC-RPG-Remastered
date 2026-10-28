@@ -31,7 +31,7 @@
  */
 new Module:g_moduleregen_ammo;
 
-new g_regen_ammoUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_regen_ammoUpgradeConfigCache;
 
 new bool:g_bPlayerIsRegeneratingAmmo[MAXPLAYERS+1];
 
@@ -41,27 +41,27 @@ new bool:g_bPlayerIsRegeneratingAmmo[MAXPLAYERS+1];
 regen_ammo_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "regen_ammo");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "RegenerateAmmo");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain ammo for the active gun until it is fully replenished");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "regen_ammo");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "RegenerateAmmo");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to steadily regain ammo for the active gun until it is fully replenished");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
 
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 5;
-    moduledata[ModuleData_iCost] = 10;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 5;
+    moduledata.ModuleData_iCost = 10;
 
     // Send this array of data to the module manager.
     g_moduleregen_ammo = ModuleMgr_Register(moduledata);
@@ -118,21 +118,21 @@ public KvCache:regen_ammoModule_ConfigCache(Handle:kv, sectionindex, const Strin
     // Read Upgrade config
     if(StrEqual(sectionname, "regen_ammo"))
     {
-        g_regen_ammoUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_regen_ammoUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_regen_ammoUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_regen_ammoUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_regen_ammoUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_regen_ammoUpgradeConfigCache[UpgradeConfig_Interval] = KvGetFloat(kv, "interval");
-        g_regen_ammoUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_regen_ammoUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_regen_ammoUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_regen_ammoUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_regen_ammoUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_regen_ammoUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_regen_ammoUpgradeConfigCache.UpgradeConfig_Interval = KvGetFloat(kv, "interval");
+        g_regen_ammoUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_regen_ammoUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_regen_ammoUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_moduleregen_ammo);
 
-        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_TeamLock, g_regen_ammoUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_MaxLevel, g_regen_ammoUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_Cost, g_regen_ammoUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_iCost, g_regen_ammoUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_TeamLock, g_regen_ammoUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_MaxLevel, g_regen_ammoUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_Cost, g_regen_ammoUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_moduleregen_ammo, ModuleData_iCost, g_regen_ammoUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_moduleregen_ammo);
@@ -195,7 +195,7 @@ public regen_ammo_PlayerSpawn(client)
 public regen_ammo_WeaponFire(client, const String:weapon[])
 {
     if(IsValidPlayer(client))
-        if(GetClientTeam(client)!=g_regen_ammoUpgradeConfigCache[UpgradeConfig_TeamLock])
+        if(GetClientTeam(client)!=g_regen_ammoUpgradeConfigCache.UpgradeConfig_TeamLock)
         {
             if(GetPlayerUpgradeLevel(client,g_moduleregen_ammo)&&!g_bPlayerIsRegeneratingAmmo[client])
             {
@@ -256,7 +256,7 @@ public regen_ammo_WeaponFire(client, const String:weapon[])
                 WritePackCell(datapack, client);
                 WritePackCell(datapack, max_ammo);
                 WritePackCell(datapack, weapon_offset);
-                CreateTimer(g_regen_ammoUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnRegen_ammoInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                CreateTimer(g_regen_ammoUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnRegen_ammoInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
             }
         }
 }
@@ -270,7 +270,7 @@ public Action:Timer_OnRegen_ammoInterval(Handle:timer,Handle:datapack)
 
     if(IsClientInGame(client)&&g_bPlayerIsRegeneratingAmmo[client])
     {
-        new amount=GetEntData(client,g_iAmmoOffset+(weapon_offset*4),4)+RoundToNearest(g_regen_ammoUpgradeConfigCache[UpgradeConfig_Amount]*GetPlayerUpgradeLevel(client,g_moduleregen_ammo));
+        new amount=GetEntData(client,g_iAmmoOffset+(weapon_offset*4),4)+RoundToNearest(g_regen_ammoUpgradeConfigCache.UpgradeConfig_Amount*GetPlayerUpgradeLevel(client,g_moduleregen_ammo));
         if(amount>max_ammo)
         {
             g_bPlayerIsRegeneratingAmmo[client]=false;

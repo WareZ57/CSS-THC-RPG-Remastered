@@ -31,7 +31,7 @@
  */
 new Module:g_modulemedic;
 
-new g_medicUpgradeConfigCache[UpgradeConfigs];
+UpgradeConfigs g_medicUpgradeConfigCache;
 
 new Handle:g_hMedicPlayerIsHealing[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 
@@ -41,27 +41,27 @@ new Handle:g_hMedicPlayerIsHealing[MAXPLAYERS+1] = {INVALID_HANDLE,...};
 medic_Register()
 {
     // Define all the module's data as layed out by enum ModuleData in project.inc.
-    new moduledata[ModuleData];
+    ModuleData moduledata;
     
-    moduledata[ModuleData_Disabled] = false;
-    moduledata[ModuleData_Hidden] = false;
-    strcopy(moduledata[ModuleData_ShortName], MM_DATA_SHORTNAME, "medic");
-    strcopy(moduledata[ModuleData_FullName], MM_DATA_FULLNAME, "Medic");
-    strcopy(moduledata[ModuleData_Description], MM_DATA_DESCRIPTION, "Gives you the ability to slowly raise the HP of nearby teammates");
+    moduledata.ModuleData_Disabled = false;
+    moduledata.ModuleData_Hidden = false;
+    strcopy(moduledata.ModuleData_ShortName, MM_DATA_SHORTNAME, "medic");
+    strcopy(moduledata.ModuleData_FullName, MM_DATA_FULLNAME, "Medic");
+    strcopy(moduledata.ModuleData_Description, MM_DATA_DESCRIPTION, "Gives you the ability to slowly raise the HP of nearby teammates");
 
     new Module:dependencies[MM_DATA_DEPENDENCIES];
     dependencies[0] = g_moduleCore;
     dependencies[1] = INVALID_MODULE;
-    moduledata[ModuleData_Dependencies] = dependencies;
+    moduledata.ModuleData_Dependencies = dependencies;
 
     new Module:interlocks[MM_DATA_INTERLOCKS];
     interlocks[0] = INVALID_MODULE;
-    moduledata[ModuleData_Interlocks] = interlocks;
+    moduledata.ModuleData_Interlocks = interlocks;
     
-    moduledata[ModuleData_TeamLock] = 0;
-    moduledata[ModuleData_MaxLevel] = 5;
-    moduledata[ModuleData_Cost] = 15;
-    moduledata[ModuleData_iCost] = 20;
+    moduledata.ModuleData_TeamLock = 0;
+    moduledata.ModuleData_MaxLevel = 5;
+    moduledata.ModuleData_Cost = 15;
+    moduledata.ModuleData_iCost = 20;
 
     // Send this array of data to the module manager.
     g_modulemedic = ModuleMgr_Register(moduledata);
@@ -124,22 +124,22 @@ public KvCache:medicModule_ConfigCache(Handle:kv, sectionindex, const String:sec
     // Read Upgrade config
     if(StrEqual(sectionname, "medic"))
     {
-        g_medicUpgradeConfigCache[UpgradeConfig_Disable] = KvGetNum(kv, "disable");
-        g_medicUpgradeConfigCache[UpgradeConfig_TeamLock] = KvGetNum(kv, "teamlock");
-        g_medicUpgradeConfigCache[UpgradeConfig_Effects] = KvGetNum(kv, "effects");
-        g_medicUpgradeConfigCache[UpgradeConfig_MaxLevel] = KvGetNum(kv, "maxlevel");
-        g_medicUpgradeConfigCache[UpgradeConfig_Cost] = KvGetNum(kv, "cost");
-        g_medicUpgradeConfigCache[UpgradeConfig_iCost] = KvGetNum(kv, "icost");
-        g_medicUpgradeConfigCache[UpgradeConfig_Interval] = KvGetFloat(kv, "interval");
-        g_medicUpgradeConfigCache[UpgradeConfig_Amount] = KvGetFloat(kv, "amount");
+        g_medicUpgradeConfigCache.UpgradeConfig_Disable = KvGetNum(kv, "disable");
+        g_medicUpgradeConfigCache.UpgradeConfig_TeamLock = KvGetNum(kv, "teamlock");
+        g_medicUpgradeConfigCache.UpgradeConfig_Effects = KvGetNum(kv, "effects");
+        g_medicUpgradeConfigCache.UpgradeConfig_MaxLevel = KvGetNum(kv, "maxlevel");
+        g_medicUpgradeConfigCache.UpgradeConfig_Cost = KvGetNum(kv, "cost");
+        g_medicUpgradeConfigCache.UpgradeConfig_iCost = KvGetNum(kv, "icost");
+        g_medicUpgradeConfigCache.UpgradeConfig_Interval = KvGetFloat(kv, "interval");
+        g_medicUpgradeConfigCache.UpgradeConfig_Amount = KvGetFloat(kv, "amount");
 
-        if(g_medicUpgradeConfigCache[UpgradeConfig_Disable]==1)
+        if(g_medicUpgradeConfigCache.UpgradeConfig_Disable==1)
             ModuleMgr_Disable(g_modulemedic);
 
-        ModuleMgr_WriteCell(g_modulemedic, ModuleData_TeamLock, g_medicUpgradeConfigCache[UpgradeConfig_TeamLock]);
-        ModuleMgr_WriteCell(g_modulemedic, ModuleData_MaxLevel, g_medicUpgradeConfigCache[UpgradeConfig_MaxLevel]);
-        ModuleMgr_WriteCell(g_modulemedic, ModuleData_Cost, g_medicUpgradeConfigCache[UpgradeConfig_Cost]);
-        ModuleMgr_WriteCell(g_modulemedic, ModuleData_iCost, g_medicUpgradeConfigCache[UpgradeConfig_iCost]);
+        ModuleMgr_WriteCell(g_modulemedic, ModuleData_TeamLock, g_medicUpgradeConfigCache.UpgradeConfig_TeamLock);
+        ModuleMgr_WriteCell(g_modulemedic, ModuleData_MaxLevel, g_medicUpgradeConfigCache.UpgradeConfig_MaxLevel);
+        ModuleMgr_WriteCell(g_modulemedic, ModuleData_Cost, g_medicUpgradeConfigCache.UpgradeConfig_Cost);
+        ModuleMgr_WriteCell(g_modulemedic, ModuleData_iCost, g_medicUpgradeConfigCache.UpgradeConfig_iCost);
     }
     else
         ModuleMgr_Disable(g_modulemedic);
@@ -162,11 +162,11 @@ public Action:medic_OnMyModuleEnable(String:refusalmsg[], maxlen)
         new Handle:vecPlayer=GetArrayCell(g_hVecPlayers,x);
         new client=GetArrayCell(vecPlayer,VECTOR_PLAYERS_CLIENT);
         if(IsValidPlayer(client))
-            if(GetClientTeam(client)!=g_medicUpgradeConfigCache[UpgradeConfig_TeamLock])
+            if(GetClientTeam(client)!=g_medicUpgradeConfigCache.UpgradeConfig_TeamLock)
             {
                 medic_StopHealing(client);
                 if(GetPlayerUpgradeLevel(client,g_modulemedic)>0 && g_hMedicPlayerIsHealing[client]==INVALID_HANDLE)
-                    g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                    g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
             }
     }
 
@@ -223,11 +223,11 @@ public medic_OnClientDisconnect(client)
  */
 public medic_PlayerSpawn(client)
 {
-    if(GetClientTeam(client)!=g_medicUpgradeConfigCache[UpgradeConfig_TeamLock])
+    if(GetClientTeam(client)!=g_medicUpgradeConfigCache.UpgradeConfig_TeamLock)
     {
         medic_StopHealing(client);
         if(GetPlayerUpgradeLevel(client,g_modulemedic)>0 && g_hMedicPlayerIsHealing[client]==INVALID_HANDLE)
-            g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+            g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
     }
     else
         medic_StopHealing(client);
@@ -239,7 +239,7 @@ public medic_PlayerSpawn(client)
 public medic_OnUpgradePurchase(client, level)
 {
     medic_StopHealing(client);
-    g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+    g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 }
 
 /**
@@ -249,7 +249,7 @@ public medic_OnUpgradeSell(client, level)
 {
     medic_StopHealing(client);
     if(level>0 && g_hMedicPlayerIsHealing[client]==INVALID_HANDLE)
-        g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache[UpgradeConfig_Interval],Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+        g_hMedicPlayerIsHealing[client]=CreateTimer(g_medicUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnMedicInterval,client,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 }
 
 public Action:Timer_OnMedicInterval(Handle:timer,any:client)
@@ -268,12 +268,12 @@ public Action:Timer_OnMedicInterval(Handle:timer,any:client)
             GetClientAbsOrigin(client,clientloc);
 
             // Make green beam ring effect (Visible to teammates if freeforall is disabled)
-            if(g_medicUpgradeConfigCache[UpgradeConfig_Effects]&&g_CoreConfigCache[CoreConfig_freeforall]==0)
+            if(g_medicUpgradeConfigCache.UpgradeConfig_Effects&&g_CoreConfigCache.CoreConfig_freeforall==0)
             {
                 if(team==2)
-                    BeamRingEffect("@t",clientloc,0.0,float(level)*120.0,g_medicUpgradeConfigCache[UpgradeConfig_Interval]*6,3.0,color,0.0,20);
+                    BeamRingEffect("@t",clientloc,0.0,float(level)*120.0,g_medicUpgradeConfigCache.UpgradeConfig_Interval*6,3.0,color,0.0,20);
                 else if(team==3)
-                    BeamRingEffect("@ct",clientloc,0.0,float(level)*120.0,g_medicUpgradeConfigCache[UpgradeConfig_Interval]*6,3.0,color,0.0,20);
+                    BeamRingEffect("@ct",clientloc,0.0,float(level)*120.0,g_medicUpgradeConfigCache.UpgradeConfig_Interval*6,3.0,color,0.0,20);
             }
 
             for(new teammate=1;teammate<=MaxClients;teammate++)
@@ -281,18 +281,18 @@ public Action:Timer_OnMedicInterval(Handle:timer,any:client)
                 if(IsClientInGame(teammate))
                 {
                     GetClientAbsOrigin(teammate,teammateloc);
-                    if(AreValidPlayers(client,teammate)&&(team==GetClientTeam(teammate)||g_CoreConfigCache[CoreConfig_freeforall])&&IsPlayerAlive(teammate)&&GetDistanceBetween(clientloc,teammateloc)<=level*120)
+                    if(AreValidPlayers(client,teammate)&&(team==GetClientTeam(teammate)||g_CoreConfigCache.CoreConfig_freeforall)&&IsPlayerAlive(teammate)&&GetDistanceBetween(clientloc,teammateloc)<=level*120)
                     {
-                        newhp=GetClientHealth(teammate)+RoundToNearest(level*g_medicUpgradeConfigCache[UpgradeConfig_Amount]);
+                        newhp=GetClientHealth(teammate)+RoundToNearest(level*g_medicUpgradeConfigCache.UpgradeConfig_Amount);
                         if(newhp>GetModifiedHealth(teammate))
                             newhp=GetModifiedHealth(teammate);
                         SetEntityHealth(teammate,newhp);
                         // Make green beam visible only to the healer's teammates
-                        if(g_medicUpgradeConfigCache[UpgradeConfig_Effects])
+                        if(g_medicUpgradeConfigCache.UpgradeConfig_Effects)
                         {
                             clientloc[2]+=45;
                             teammateloc[2]+=45;
-                            if(g_CoreConfigCache[CoreConfig_freeforall]==0)
+                            if(g_CoreConfigCache.CoreConfig_freeforall==0)
                             {
                                 if(team==2)
                                     BeamEffect("@t",clientloc,teammateloc,0.2,2.0,2.0,color,0.0,0);

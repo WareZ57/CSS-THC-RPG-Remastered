@@ -99,3 +99,46 @@ stock Project_RegConsoleCmd(const String:cmd[], ConCmd:callback, const String:de
     
     RegConsoleCmd(project_cmdname, callback, fmtdescription, flags);
 }
+
+/**
+ * Event data are any-typed arrays that may hold a string: its bytes packed 4 per cell, the way the old compilers
+ * let strcopy and GetEventString write into them. Current compilers no longer accept an any[] where a char[] is
+ * expected, so these two copy a string into and out of that layout explicitly.
+ */
+
+/**
+ * Copies a string into an any-typed array (4 bytes per cell).
+ * 
+ * @param dest      The any-typed array.
+ * @param cells     Size of dest, in cells.
+ * @param source    The string to copy.
+ */
+stock Project_StringToCells(any:dest[], cells, const String:source[])
+{
+    new maxbytes = cells * 4 - 1;
+    new i;
+    for (new c = 0; c < cells; c++)
+        dest[c] = 0;
+    for (i = 0; i < maxbytes && source[i]; i++)
+        dest[i / 4] |= (source[i] & 0xFF) << ((i % 4) * 8);
+}
+
+/**
+ * Copies a string out of an any-typed array (4 bytes per cell).
+ * 
+ * @param source    The any-typed array.
+ * @param cells     Size of source, in cells.
+ * @param dest      Output string.
+ * @param maxlen    Size of dest.
+ */
+stock Project_CellsToString(const any:source[], cells, String:dest[], maxlen)
+{
+    new i;
+    for (i = 0; i < maxlen - 1 && i < cells * 4; i++)
+    {
+        dest[i] = (source[i / 4] >> ((i % 4) * 8)) & 0xFF;
+        if (!dest[i])
+            break;
+    }
+    dest[i] = 0;
+}

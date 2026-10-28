@@ -67,57 +67,57 @@
 /**
  * Global Enums
  */
-enum CoreConfigs
+enum struct CoreConfigs
 {
-    String:CoreConfig_admin_flags[32],
-    String:CoreConfig_vip_flags[32],
-    CoreConfig_bot_enable,
-    CoreConfig_bot_control,
-    CoreConfig_bot_maxlevel,
-    CoreConfig_exp_max,
-    CoreConfig_exp_start,
-    CoreConfig_exp_inc,
-    CoreConfig_exp_kill,
-    CoreConfig_exp_headshot,
-    Float:CoreConfig_exp_damage,
-    Float:CoreConfig_exp_knifedmg,
-    CoreConfig_exp_objectives,
-	CoreConfig_exp_mode,
-    Float:CoreConfig_exp_teamwin,
-    Float:CoreConfig_exp_bombplanted,
-    Float:CoreConfig_exp_bombdefused,
-    Float:CoreConfig_exp_bombexploded,
-    Float:CoreConfig_exp_hostage,
-    CoreConfig_credits_inc,
-    CoreConfig_credits_start,
-    Float:CoreConfig_save_percent,
-    CoreConfig_advert,
-    CoreConfig_announcements,
-    CoreConfig_freeforall,
-    CoreConfig_maxspawnhp,
-    String:CoreConfig_sound_error[64],
-    String:CoreConfig_sound_reset[64],
-    String:CoreConfig_sound_purchase[64],
-    String:CoreConfig_sound_sell[64]
+    char CoreConfig_admin_flags[32];
+    char CoreConfig_vip_flags[32];
+    int CoreConfig_bot_enable;
+    int CoreConfig_bot_control;
+    int CoreConfig_bot_maxlevel;
+    int CoreConfig_exp_max;
+    int CoreConfig_exp_start;
+    int CoreConfig_exp_inc;
+    int CoreConfig_exp_kill;
+    int CoreConfig_exp_headshot;
+    float CoreConfig_exp_damage;
+    float CoreConfig_exp_knifedmg;
+    int CoreConfig_exp_objectives;
+	int CoreConfig_exp_mode;
+    float CoreConfig_exp_teamwin;
+    float CoreConfig_exp_bombplanted;
+    float CoreConfig_exp_bombdefused;
+    float CoreConfig_exp_bombexploded;
+    float CoreConfig_exp_hostage;
+    int CoreConfig_credits_inc;
+    int CoreConfig_credits_start;
+    float CoreConfig_save_percent;
+    int CoreConfig_advert;
+    int CoreConfig_announcements;
+    int CoreConfig_freeforall;
+    int CoreConfig_maxspawnhp;
+    char CoreConfig_sound_error[64];
+    char CoreConfig_sound_reset[64];
+    char CoreConfig_sound_purchase[64];
+    char CoreConfig_sound_sell[64];
 }
 
-enum UpgradeConfigs
+enum struct UpgradeConfigs
 {
-    UpgradeConfig_Disable,
-    UpgradeConfig_TeamLock,
-    UpgradeConfig_Effects,
-    UpgradeConfig_MaxLevel,
-    UpgradeConfig_Cost,
-    UpgradeConfig_iCost,
-    Float:UpgradeConfig_Interval,
-    UpgradeConfig_MinAlpha,
-    Float:UpgradeConfig_Percent,
-    Float:UpgradeConfig_Amount,
-    UpgradeConfig_Suicide,
-    UpgradeConfig_Unlimited,
-    UpgradeConfig_Mode,
-    UpgradeConfig_TotalFreeze,
-    String:UpgradeConfig_Sound[64]
+    int UpgradeConfig_Disable;
+    int UpgradeConfig_TeamLock;
+    int UpgradeConfig_Effects;
+    int UpgradeConfig_MaxLevel;
+    int UpgradeConfig_Cost;
+    int UpgradeConfig_iCost;
+    float UpgradeConfig_Interval;
+    int UpgradeConfig_MinAlpha;
+    float UpgradeConfig_Percent;
+    float UpgradeConfig_Amount;
+    int UpgradeConfig_Suicide;
+    int UpgradeConfig_Unlimited;
+    int UpgradeConfig_Mode;
+    int UpgradeConfig_TotalFreeze;
+    char UpgradeConfig_Sound[64];
 }
 
 /**
@@ -125,7 +125,7 @@ enum UpgradeConfigs
  */
 new Handle:g_hVecPlayers;
 new Handle:g_hSQL;
-new g_CoreConfigCache[CoreConfigs];
+CoreConfigs g_CoreConfigCache;
 new g_iColorOffset;
 new g_iGetVelocityOffset_0;
 new g_iGetVelocityOffset_1;
@@ -256,19 +256,37 @@ enum Module
 /**
  * All the data modules need to register.
  */
-enum ModuleData
+/**
+ * Keys of the ModuleData fields, for the generic readers and writers.
+ */
+enum ModuleDataKey
 {
-    bool:ModuleData_Disabled = 0,                           /** True if the module is disabled. */
-    bool:ModuleData_Hidden,                                 /** True to hide the module from console. (base cmd can't touch it) */
-    String:ModuleData_FullName[MM_DATA_FULLNAME],           /** Used for displaying modules. */
-    String:ModuleData_ShortName[MM_DATA_SHORTNAME],         /** Used for client interaction with modules. */
-    String:ModuleData_Description[MM_DATA_DESCRIPTION],     /** A description of the module */
-    Module:ModuleData_Dependencies[MM_DATA_DEPENDENCIES],   /** An array of module IDs that the module depends on.  {INVALID_MODULE} = no dependencies.  Must end with INVALID_MODULE. */
-    Module:ModuleData_Interlocks[MM_DATA_INTERLOCKS],       /** An array of module IDs that locks the module if level>0.  {INVALID_MODULE} = no dependencies.  Must end with INVALID_MODULE. */
-    any:ModuleData_TeamLock,
-    any:ModuleData_MaxLevel,
-    any:ModuleData_Cost,
-    any:ModuleData_iCost
+    ModuleData_Disabled,
+    ModuleData_Hidden,
+    ModuleData_FullName,
+    ModuleData_ShortName,
+    ModuleData_Description,
+    ModuleData_Dependencies,
+    ModuleData_Interlocks,
+    ModuleData_TeamLock,
+    ModuleData_MaxLevel,
+    ModuleData_Cost,
+    ModuleData_iCost
+}
+
+enum struct ModuleData
+{
+    bool ModuleData_Disabled; /** True if the module is disabled. */
+    bool ModuleData_Hidden; /** True to hide the module from console. (base cmd can't touch it) */
+    char ModuleData_FullName[MM_DATA_FULLNAME]; /** Used for displaying modules. */
+    char ModuleData_ShortName[MM_DATA_SHORTNAME]; /** Used for client interaction with modules. */
+    char ModuleData_Description[MM_DATA_DESCRIPTION]; /** A description of the module */
+    Module ModuleData_Dependencies[MM_DATA_DEPENDENCIES]; /** An array of module IDs that the module depends on.  {INVALID_MODULE} = no dependencies.  Must end with INVALID_MODULE. */
+    Module ModuleData_Interlocks[MM_DATA_INTERLOCKS]; /** An array of module IDs that locks the module if level>0.  {INVALID_MODULE} = no dependencies.  Must end with INVALID_MODULE. */
+    any ModuleData_TeamLock;
+    any ModuleData_MaxLevel;
+    any ModuleData_Cost;
+    any ModuleData_iCost;
 }
 
 /**
