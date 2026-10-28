@@ -1,0 +1,2 @@
+#define PROJECT_MERCURIAL_REVISION         "186+:4c0e0986c468+"
+#define PROJECT_MERCURIAL_DATE             "Sun, 11 Sep 2011 17:07:40 +0200"
