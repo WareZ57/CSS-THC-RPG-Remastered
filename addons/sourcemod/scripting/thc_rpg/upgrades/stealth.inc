@@ -30,6 +30,7 @@
  * This module's identifier.
  */
 new Module:g_modulestealth;
+new bool:g_bStealthApplied[MAXPLAYERS+1];  // this upgrade changed the player's alpha
 
 UpgradeConfigs g_stealthUpgradeConfigCache;
 
@@ -248,12 +249,18 @@ public stealth_OnGameFrame()
 
 public stealth_Action(client, level)
 {
-    if(GetClientTeam(client)!=g_stealthUpgradeConfigCache.UpgradeConfig_TeamLock)
-        if(level>0)
-        {
-            new alpha=(255/g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel)*(g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel-level);
-            if(alpha<g_stealthUpgradeConfigCache.UpgradeConfig_MinAlpha)
-                alpha=g_stealthUpgradeConfigCache.UpgradeConfig_MinAlpha;
-            SetColor(client,-1,-1,-1,alpha);
-        }
+    if(GetClientTeam(client)!=g_stealthUpgradeConfigCache.UpgradeConfig_TeamLock&&level>0)
+    {
+        new alpha=(255/g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel)*(g_stealthUpgradeConfigCache.UpgradeConfig_MaxLevel-level);
+        if(alpha<g_stealthUpgradeConfigCache.UpgradeConfig_MinAlpha)
+            alpha=g_stealthUpgradeConfigCache.UpgradeConfig_MinAlpha;
+        SetColor(client,-1,-1,-1,alpha);
+        g_bStealthApplied[client]=true;
+    }
+    else if(g_bStealthApplied[client])
+    {
+        // level back to 0 (reset, sold) or team locked: visible again (the player stayed invisible)
+        SetColor(client,-1,-1,-1,255);
+        g_bStealthApplied[client]=false;
+    }
 }

@@ -30,6 +30,7 @@
  * This module's identifier.
  */
 new Module:g_modulegravity;
+new bool:g_bGravityApplied[MAXPLAYERS+1];  // this upgrade changed the player's gravity
 
 UpgradeConfigs g_gravityUpgradeConfigCache;
 
@@ -247,12 +248,18 @@ public gravity_OnGameFrame()
 
 public gravity_Action(client, level)
 {
-    if(GetClientTeam(client)!=g_gravityUpgradeConfigCache.UpgradeConfig_TeamLock)
-        if(level>0)
-        {
-            new Float:gravity=1.0-(level*g_gravityUpgradeConfigCache.UpgradeConfig_Percent);
-            if(gravity<0.0)
-                gravity=0.0;
-            SetEntityGravity(client, gravity);
-        }
+    if(GetClientTeam(client)!=g_gravityUpgradeConfigCache.UpgradeConfig_TeamLock&&level>0)
+    {
+        new Float:gravity=1.0-(level*g_gravityUpgradeConfigCache.UpgradeConfig_Percent);
+        if(gravity<0.0)
+            gravity=0.0;
+        SetEntityGravity(client, gravity);
+        g_bGravityApplied[client]=true;
+    }
+    else if(g_bGravityApplied[client])
+    {
+        // level back to 0 (reset, sold) or team locked: normal gravity again (it stayed lowered)
+        SetEntityGravity(client, 1.0);
+        g_bGravityApplied[client]=false;
+    }
 }

@@ -95,8 +95,9 @@ public Action:AdminCmd_XP(client,argc)
                 else if(StrEqual(action,"take")||StrEqual(action,"-"))
                     newamt=-(StringToInt(amount));
                 SetXP(clients[x],newamt,true);
-                TransMgr_PrintText(clients[x], MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Admin XP has been set", adminname, newamt);
-                TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Reply, INVALID_MODULE, false, "Admin set XP", name, newamt);
+                // the messages say "XP set to": show the new total, not the change
+                TransMgr_PrintText(clients[x], MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Admin XP has been set", adminname, GetXP(clients[x]));
+                TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Reply, INVALID_MODULE, false, "Admin set XP", name, GetXP(clients[x]));
             }
         }
         if(count==0)
@@ -133,8 +134,9 @@ public Action:AdminCmd_Level(client,argc)
                 else if(StrEqual(action,"take")||StrEqual(action,"-"))
                     newlevel=-(StringToInt(level));
                 SetLevel(clients[x],newlevel,true);
-                TransMgr_PrintText(clients[x], MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Admin level has been set",adminname,newlevel);
-                TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Reply, INVALID_MODULE, false, "Admin set level",name,newlevel);
+                // the messages say "level set to": show the new level, not the change
+                TransMgr_PrintText(clients[x], MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Admin level has been set",adminname,GetLevel(clients[x]));
+                TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Reply, INVALID_MODULE, false, "Admin set level",name,GetLevel(clients[x]));
             }
         }
         if(count==0)
@@ -171,8 +173,9 @@ public Action:AdminCmd_Credits(client,argc)
                 else if(StrEqual(action,"take")||StrEqual(action,"-"))
                     newamt=-(StringToInt(amount));
                 SetCredits(clients[x],newamt,true);
-                TransMgr_PrintText(clients[x], MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Admin credits has been set",adminname,newamt);
-                TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Reply, INVALID_MODULE, false, "Admin set credits",name,newamt);
+                // the messages say "credits set to": show the new total, not the change
+                TransMgr_PrintText(clients[x], MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Admin credits has been set",adminname,GetCredits(clients[x]));
+                TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Reply, INVALID_MODULE, false, "Admin set credits",name,GetCredits(clients[x]));
             }
         }
         if(count==0)

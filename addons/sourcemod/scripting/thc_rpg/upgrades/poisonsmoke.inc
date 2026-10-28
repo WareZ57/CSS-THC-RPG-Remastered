@@ -159,7 +159,7 @@ public poisonsm_SmokegrenadeDetonated(thrower,Float:x,Float:y,Float:z)
                 WritePackFloat(datapack,x); // Write the x value of the smokegrenade
                 WritePackFloat(datapack,y); // Write the y value of the smokegrenade
                 WritePackFloat(datapack,z); // Write the z value of the smokegrenade
-                new Handle:hTimer=CreateTimer(g_poisonsmUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnPoisonsmInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                new Handle:hTimer=CreateTimer(g_poisonsmUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnPoisonsmInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE|TIMER_DATA_HNDL_CLOSE);
                 CreateTimer(20.0,Timer_KillTimer,hTimer,TIMER_FLAG_NO_MAPCHANGE);
             }
 }
@@ -194,7 +194,8 @@ public Action:Timer_OnPoisonsmInterval(Handle:timer,Handle:datapack)
         }
         for(new victim=1;victim<=MaxClients;victim++)
             if(IsClientInGame(victim))
-                if(IsPlayerAlive(victim)&&thrower!=victim)
+                // teammates are spared unless freeforall, like every other offensive upgrade
+                if(IsPlayerAlive(victim)&&thrower!=victim&&(GetClientTeam(victim)!=GetClientTeam(thrower)||g_CoreConfigCache.CoreConfig_freeforall))
                 {
                     GetClientAbsOrigin(victim,victimloc);
                     if(GetDistanceBetween(smokeloc,victimloc)<=225.0)
@@ -213,6 +214,6 @@ public Action:Timer_OnPoisonsmInterval(Handle:timer,Handle:datapack)
         return Plugin_Continue;
     }
 
-    CloseHandle(datapack);
+    // (the datapack is closed with the timer: Timer_KillTimer stops it after 20 s, which used to leak it)
     return Plugin_Stop;
 }

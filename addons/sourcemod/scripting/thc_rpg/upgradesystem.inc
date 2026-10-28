@@ -49,7 +49,8 @@ PurchaseUpgrade(client,Module:upgrade)
                 ModuleMgr_ReadString(upgrade, ModuleData_FullName, name, sizeof(name));
                 GetUpgradeTranslatedFullName(client,upgrade,translatedname,sizeof(translatedname));
                 new level=GetPlayerUpgradeLevel(client,upgrade);
-                if(level<=GetUpgradeConfigMaxLevel(upgrade))
+                // < : at max level the purchase was charged, then SetPlayerUpgradeLevel kept the max level
+                if(level<GetUpgradeConfigMaxLevel(upgrade))
                 {
                     new credits=GetCredits(client);
                     new cost=GetUpgradeConfigCost(upgrade)+(level*GetUpgradeConfigiCost(upgrade));

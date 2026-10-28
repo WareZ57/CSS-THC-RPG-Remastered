@@ -38,7 +38,26 @@ ConnectSQL()
     if (SQL_CheckConfig("thc_rpg"))
         SQL_TConnect(ConnectSQLCallback, "thc_rpg");
     else
-        LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "ConnectSQL", "PLUGIN STOPPED - Reason: no config entry found for 'thc_rpg' in databases.cfg - PLUGIN STOPPED");
+    {
+        // No "thc_rpg" entry in databases.cfg (the plugin used to stop here): use a SQLite database of its own,
+        // addons/sourcemod/data/sqlite/thc_rpg.sq3
+        new Handle:kv = CreateKeyValues("");
+        KvSetString(kv, "driver", "sqlite");
+        KvSetString(kv, "database", "thc_rpg");
+        decl String:error[256];
+        new Handle:db = SQL_ConnectCustom(kv, error, sizeof(error), true);
+        CloseHandle(kv);
+        if (db == INVALID_HANDLE)
+        {
+            LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "ConnectSQL", "PLUGIN STOPPED - Reason: no 'thc_rpg' entry in databases.cfg and the SQLite database could not be opened (%s) - PLUGIN STOPPED", error);
+            return;
+        }
+        LogMessage("No 'thc_rpg' entry in databases.cfg: using the SQLite database data/sqlite/thc_rpg.sq3");
+        g_hSQL = db;
+        if (reconnectcounter == 0)
+            ManageSQLTable(1);		// create SQL table if it is not existing
+        reconnectcounter = 1;
+    }
 }
 
 public ConnectSQLCallback(Handle:owner, Handle:hndl, const String:error[], any:data)
@@ -382,6 +401,7 @@ public SavePlayerDataCallback(Handle:owner, Handle:hndl, const String:error[], a
     if (owner == INVALID_HANDLE)
     {
         LogMgr_Print(g_moduleCore, LogType_Error, "SavePlayerData", "Connection to SQL database has failed, Reason: %s", error);
+        CloseHandle(datapack);
         reconnectcounter++;
         ConnectSQL();
         return -1;
@@ -454,6 +474,7 @@ public GetPlayerRankCallback(Handle:owner, Handle:hndl, const String:error[], an
     if (owner == INVALID_HANDLE)
     {
         LogMgr_Print(g_moduleCore, LogType_Error, "GetPlayerRank", "Connection to SQL database has failed, Reason: %s", error);
+        CloseHandle(datapack);
         reconnectcounter++;
         ConnectSQL();
         return -1;
@@ -592,8 +613,9 @@ stock CheckDBUpdate()
         new bool:fetch=SQL_FetchRow(hResult);
         if(!fetch)
         {
+            // No player saved yet (new database): nothing to update
             CloseHandle(hResult);
-            LogMgr_Print(g_moduleCore, LogType_Error, "CheckDBUpdate", "Database query error, no data fetched");
+            LogMgr_Print(g_moduleCore, LogType_Debug, "CheckDBUpdate", "Database is empty, no changes needed");
             return 0;
         }
         else
@@ -602,7 +624,9 @@ stock CheckDBUpdate()
             decl String:result[16];
             SQL_FieldNameToNum(hResult,"dbver",column);
             SQL_FetchString(hResult,column,result,sizeof(result));
-            if(!SQL_IsFieldNull(hResult, column))
+            new bool:isnull=SQL_IsFieldNull(hResult, column);
+            CloseHandle(hResult);  // (was never closed)
+            if(!isnull)
                 if(StrEqual(result, PROJECT_VERSION, false))
                 {
                     LogMgr_Print(g_moduleCore, LogType_Debug, "CheckDBUpdate", "Database is up-to-date, no changes needed");
@@ -695,7 +719,7 @@ stock CheckDBUpdate()
         CreateColumn(g_hSQL,"dbver","VARCHAR(16)");
         // set dbver to actual project version
         Format(query,sizeof(query),"UPDATE thc_rpg SET dbver='%s'",PROJECT_VERSION);
-        SQL_Query(g_hSQL,query);
+        SQL_FastQuery(g_hSQL,query);  // (SQL_Query returned a result handle that was never closed)
         // check for errors
         error=SQL_GetError(g_hSQL, errorbuffer, sizeof(errorbuffer));
         if(error)

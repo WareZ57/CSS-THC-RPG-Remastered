@@ -95,15 +95,31 @@ SetXP(client,amount,display)
             new newlevel=0;
             if(xp<g_CoreConfigCache.CoreConfig_exp_max)
             {
-                while(newxp>reqxp)
+                // The required XP rises by exp_inc at each level (as SetLevel does): with a constant step,
+                // one kill of a high level player gave a low level player dozens of levels at once
+                new reqstep=reqxp;
+                while(newxp>reqstep)
                 {
                     newlevel+=1;
-                    newxp-=reqxp;
+                    newxp-=reqstep;
+                    reqstep+=g_CoreConfigCache.CoreConfig_exp_inc;
+                    if(reqstep>g_CoreConfigCache.CoreConfig_exp_max)
+                        reqstep=g_CoreConfigCache.CoreConfig_exp_max;
                 }
+                // XP taken below 0: back to the previous levels (the XP was added instead of subtracted)
+                new level=GetLevel(client);
                 while(newxp<0)
                 {
+                    if(level+newlevel<=1)
+                    {
+                        newxp=0;
+                        break;
+                    }
                     newlevel-=1;
-                    newxp=reqxp-g_CoreConfigCache.CoreConfig_exp_inc-newxp;
+                    reqstep-=g_CoreConfigCache.CoreConfig_exp_inc;
+                    if(reqstep<g_CoreConfigCache.CoreConfig_exp_start)
+                        reqstep=g_CoreConfigCache.CoreConfig_exp_start;
+                    newxp+=reqstep;
                 }
                 SetLevel(client,newlevel,display);
                 if(newxp<0)
@@ -278,7 +294,8 @@ SetLevel(client,amount,display)
                     PlayLevelupSound(client);
                 }
                 // Check if bot went over maxlevel
-                if(isbot&&amount>0&&amount>=g_CoreConfigCache.CoreConfig_bot_maxlevel)
+                // (compared the levels gained at once instead of the new level: bots were never reset)
+                if(isbot&&amount>0&&g_CoreConfigCache.CoreConfig_bot_maxlevel>0&&newlevel>=g_CoreConfigCache.CoreConfig_bot_maxlevel)
                 {
                     ResetPlayer(client);
                     for(new x=1;x<=MaxClients;x++)

@@ -75,8 +75,20 @@ ClearPlayersVector()
 {
     new size=GetArraySize(g_hVecPlayers);
     for(new x=0;x<size;x++)
-        RemoveFromArray(g_hVecPlayers, 0);
+        CloseHandle(GetArrayCell(g_hVecPlayers, x));
     ClearArray(g_hVecPlayers);
+}
+
+/**
+ * Removes a player from the player data vector and frees his data array (it was leaked at every disconnect,
+ * map change and reset).
+ */
+RemovePlayerVector(vecposi)
+{
+    if(vecposi<0||vecposi>=GetArraySize(g_hVecPlayers))
+        return;
+    CloseHandle(GetArrayCell(g_hVecPlayers, vecposi));
+    RemoveFromArray(g_hVecPlayers, vecposi);
 }
 
 GetPlayerVectorPosition(client)

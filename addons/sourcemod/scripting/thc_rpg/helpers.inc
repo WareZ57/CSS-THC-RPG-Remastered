@@ -474,8 +474,7 @@ ResetPlayer(client)
         // remove player from db
         RemovePlayer(client);
         // remove player from array
-        new vecposi=GetPlayerVectorPosition(client);
-        RemoveFromArray(g_hVecPlayers, vecposi);
+        RemovePlayerVector(GetPlayerVectorPosition(client));
         // reset global upgrade variables
         ResetUpgradeVariables(client);
         SetHurtXP(client,0);

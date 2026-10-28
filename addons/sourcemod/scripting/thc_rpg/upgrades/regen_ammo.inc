@@ -256,7 +256,7 @@ public regen_ammo_WeaponFire(client, const String:weapon[])
                 WritePackCell(datapack, client);
                 WritePackCell(datapack, max_ammo);
                 WritePackCell(datapack, weapon_offset);
-                CreateTimer(g_regen_ammoUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnRegen_ammoInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+                CreateTimer(g_regen_ammoUpgradeConfigCache.UpgradeConfig_Interval,Timer_OnRegen_ammoInterval,datapack,TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE|TIMER_DATA_HNDL_CLOSE);
             }
         }
 }
@@ -280,6 +280,6 @@ public Action:Timer_OnRegen_ammoInterval(Handle:timer,Handle:datapack)
         return Plugin_Continue;
     }
 
-    CloseHandle(datapack);
+    // (the datapack is closed with the timer, also when a map change kills it)
     return Plugin_Stop;
 }

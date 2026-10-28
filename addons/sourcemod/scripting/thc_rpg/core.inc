@@ -196,7 +196,7 @@ public Core_OnPluginEnd()
                 SetHurtXP(client,0);
             }
             SavePlayerData(client);
-            RemoveFromArray(g_hVecPlayers,x);
+            RemovePlayerVector(x);
         }
     }
 
@@ -264,7 +264,7 @@ public Core_OnClientDisconnect(client)
 
     new clientpos=SavePlayerData(client);
     if(clientpos!=-1)
-        RemoveFromArray(g_hVecPlayers,clientpos);
+        RemovePlayerVector(clientpos);
 }
 
 /**
