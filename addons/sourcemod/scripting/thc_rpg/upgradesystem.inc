@@ -61,7 +61,7 @@ PurchaseUpgrade(client,Module:upgrade)
                         TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Successfully purchase upgrade", translatedname, level+1);
                         LogMgr_Print(g_moduleCore, LogType_Debug, "PurchaseUpgrade", "Client %d purchased upgrade %s at level %d", client, name, level+1);
                         if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_purchase, "off", false))
-                            FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_purchase);
+                            PlayClientSound(client, g_CoreConfigCache.CoreConfig_sound_purchase);
 
                         // Call forward
                         new any:eventdata[2][1];
@@ -82,7 +82,7 @@ PurchaseUpgrade(client,Module:upgrade)
                 }
 
                 if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_error, "off", false))
-                    FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_error);
+                    PlayClientSound(client, g_CoreConfigCache.CoreConfig_sound_error);
                 return -1;
             }
             else
@@ -128,7 +128,7 @@ SellUpgrade(client,Module:upgrade)
                 TransMgr_PrintText(client, MsgFormat_Plugin, MsgType_Chat, INVALID_MODULE, false, "Sell upgrade", translatedname, level, refund);
                 LogMgr_Print(g_moduleCore, LogType_Debug, "SellUpgrade", "Client %d sold upgrade %s level %d", client, name, level);
                 if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_sell, "off", false))
-                    FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_sell);
+                    PlayClientSound(client, g_CoreConfigCache.CoreConfig_sound_sell);
 
                 // Call forward
                 new any:eventdata[2][1];

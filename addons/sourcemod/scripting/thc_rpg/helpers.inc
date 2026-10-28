@@ -426,11 +426,22 @@ PlayLevelupSound(client)
 {
     if(IsValidPlayer(client))
     {
-        ClientCommand(client,"play buttons/blip2.wav");
+        PlayClientSound(client, "buttons/blip2.wav");
         return 1;
     }
     else
         return -1;
+}
+
+/**
+ * Plays a sound to a player: sends "play" to his game client. (FakeClientCommandEx ran it on the server as if
+ * typed by the player: humans never heard it, and a bot buying many upgrades at once got kicked for sending
+ * too many commands.)
+ */
+PlayClientSound(client, const String:sound[])
+{
+    if(IsClientInGame(client)&&!IsFakeClient(client))
+        ClientCommand(client, "play %s", sound);
 }
 
 Top10Menu(client,playercount,String:Top10[][][])
@@ -479,7 +490,7 @@ ResetPlayer(client)
         ResetUpgradeVariables(client);
         SetHurtXP(client,0);
         if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_reset, "off", false))
-            FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_reset);
+            PlayClientSound(client, g_CoreConfigCache.CoreConfig_sound_reset);
         // insert player in array
         InitPlayer(client);
         // insert player in db
@@ -556,13 +567,13 @@ bool:AreValidTeams(victim, attacker, freeforall, teamlock)
     return ( (GetClientTeam(victim)!=GetClientTeam(attacker) || freeforall) && GetClientTeam(attacker)!=teamlock );
 }
 
+// Chance that grows with the level, up to 50% at max level. The old formula (a random number equal to level,
+// level*2 or maxlevel) gave LOWER odds at higher levels: 3/12 at level 1, 2/12 at level 5, 1/12 at level 10 of 10.
 bool:GetChance(level, maxlevel)
 {
-    new random=GetRandomInt(0, maxlevel+1);
-    if(random==level||random==level*2||random==maxlevel)
-        return true;
-
-    return false;
+    if(level<=0||maxlevel<=0)
+        return false;
+    return GetRandomFloat(0.0, 1.0) < float(level)/float(maxlevel*2);
 }
 
 stock bool:IsAdmin(client, flags)

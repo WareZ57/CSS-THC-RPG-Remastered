@@ -186,8 +186,8 @@ public vampire_PlayerHurt(victim, attacker, health, armor, const String:weapon[]
                     BeamEffect("@all",attackerloc,victimloc,0.5,1.0,10.0,color,0.0,0);
                     if(!StrEqual(g_vampireUpgradeConfigCache.UpgradeConfig_Sound, "off", false))
                     {
-                        FakeClientCommandEx(victim,"play %s", g_vampireUpgradeConfigCache.UpgradeConfig_Sound);
-                        FakeClientCommandEx(attacker,"play %s", g_vampireUpgradeConfigCache.UpgradeConfig_Sound);
+                        PlayClientSound(victim, g_vampireUpgradeConfigCache.UpgradeConfig_Sound);
+                        PlayClientSound(attacker, g_vampireUpgradeConfigCache.UpgradeConfig_Sound);
                     }
                 }
             }

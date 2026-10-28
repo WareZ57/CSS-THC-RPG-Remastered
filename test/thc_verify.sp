@@ -27,6 +27,7 @@ public void OnPluginStart()
     RegServerCmd("tt_respawn", Cmd_Respawn, "Respawns every player");
     RegServerCmd("tt_hits", Cmd_Hits, "tt_hits <hits> [damage] [mode 0 bullet/1 knife/2 HE] [reverse 0/1]: the T bot hits the CT bot (reverse: CT hits T)");
     RegServerCmd("tt_sethp", Cmd_SetHP, "tt_sethp <t|ct> <health> [armor]");
+    RegServerCmd("tt_hurt", Cmd_Hurt, "tt_hurt <t|ct> <damage>: the other bot hurts this one; state right after, 0.3 s and 5 s later");
     RegServerCmd("tt_event", Cmd_Event, "tt_event <weapon_fire|player_jump|smokegrenade_detonate|hegrenade_detonate|flashbang_detonate> <t|ct> [weapon]: fires a game event for that bot (detonations at the other bot's feet)");
 }
 
@@ -237,4 +238,36 @@ public Action Cmd_Event(int args)
     event.SetFloat("z", pos[2]);
     event.Fire();
     return Plugin_Handled;
+}
+
+int g_HurtClient;
+
+public Action Cmd_Hurt(int args)
+{
+    char team[8], arg[16];
+    GetCmdArg(1, team, sizeof(team));
+    GetCmdArg(2, arg, sizeof(arg));
+    int victim = BotOf(team);
+    int attacker = victim == g_T ? g_CT : g_T;
+    if (!victim || !attacker)
+        return Plugin_Handled;
+    float hitpos[3];
+    GetClientEyePosition(victim, hitpos);
+    SDKHooks_TakeDamage(victim, attacker, attacker, StringToFloat(arg), DMG_BULLET, GetEntPropEnt(attacker, Prop_Send, "m_hActiveWeapon"), view_as<float>({100.0, 0.0, 0.0}), hitpos, false);
+    g_HurtClient = victim;
+    CreateTimer(0.1, Timer_HurtState, 1);
+    CreateTimer(0.3, Timer_HurtState, 3);
+    CreateTimer(5.0, Timer_HurtState, 50);
+    return Plugin_Handled;
+}
+
+public Action Timer_HurtState(Handle timer, int tenths)
+{
+    char buf[160];
+    if (IsClientInGame(g_HurtClient))
+    {
+        State(g_HurtClient, buf, sizeof(buf));
+        PrintToServer("tt_hurt: +%.1f s %s", tenths / 10.0, buf);
+    }
+    return Plugin_Stop;
 }

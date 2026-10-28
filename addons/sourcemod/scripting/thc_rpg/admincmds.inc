@@ -331,7 +331,7 @@ public Action:AdminCmd_ResetDB(client,argc)
             ResetUpgradeVariables(i);
             SetHurtXP(i,0);
             if(!StrEqual(g_CoreConfigCache.CoreConfig_sound_reset, "off", false))
-                FakeClientCommandEx(client,"play %s", g_CoreConfigCache.CoreConfig_sound_reset);
+                PlayClientSound(client, g_CoreConfigCache.CoreConfig_sound_reset);
             InitPlayer(i);
             LoadPlayerData(i);
         }
