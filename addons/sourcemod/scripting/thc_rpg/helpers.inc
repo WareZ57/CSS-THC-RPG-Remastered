@@ -206,6 +206,8 @@ UniqueID(client, String:authid[], maxlen)
             decl String:name[64];
             GetClientName(client,name,sizeof(name));
             Format(authid,maxlen,"BOT_%s",name);
+            ReplaceString(authid,maxlen,"'","",false);
+            ReplaceString(authid,maxlen,"\\","",false);
             return 1;
         }
         // STEAM_0:X:Y as in the databases of the time: the engine's own format (what GetClientAuthString
@@ -214,7 +216,12 @@ UniqueID(client, String:authid[], maxlen)
         if(exists)
         {
             if(StrEqual(authid,"STEAM_ID_LAN",true))
+            {
                 GetClientName(client,authid,maxlen);
+                // the ID goes into SQL queries as is: no quote or backslash from a player name
+                ReplaceString(authid,maxlen,"'","",false);
+                ReplaceString(authid,maxlen,"\\","",false);
+            }
             return 1;
         }
         else

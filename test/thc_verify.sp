@@ -27,6 +27,7 @@ public void OnPluginStart()
     RegServerCmd("tt_respawn", Cmd_Respawn, "Respawns every player");
     RegServerCmd("tt_hits", Cmd_Hits, "tt_hits <hits> [damage] [mode 0 bullet/1 knife/2 HE] [reverse 0/1]: the T bot hits the CT bot (reverse: CT hits T)");
     RegServerCmd("tt_sethp", Cmd_SetHP, "tt_sethp <t|ct> <health> [armor]");
+    RegServerCmd("tt_setammo", Cmd_SetAmmo, "tt_setammo <t|ct> <reserve>: reserve ammo of the active weapon");
     RegServerCmd("tt_hurt", Cmd_Hurt, "tt_hurt <t|ct> <damage>: the other bot hurts this one; state right after, 0.3 s and 5 s later");
     RegServerCmd("tt_event", Cmd_Event, "tt_event <weapon_fire|player_jump|smokegrenade_detonate|hegrenade_detonate|flashbang_detonate> <t|ct> [weapon]: fires a game event for that bot (detonations at the other bot's feet)");
 }
@@ -270,4 +271,19 @@ public Action Timer_HurtState(Handle timer, int tenths)
         PrintToServer("tt_hurt: +%.1f s %s", tenths / 10.0, buf);
     }
     return Plugin_Stop;
+}
+
+public Action Cmd_SetAmmo(int args)
+{
+    char team[8], arg[16];
+    GetCmdArg(1, team, sizeof(team));
+    GetCmdArg(2, arg, sizeof(arg));
+    int client = BotOf(team);
+    int weapon = client ? GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon") : -1;
+    if (weapon <= 0)
+        return Plugin_Handled;
+    int ammotype = GetEntProp(weapon, Prop_Send, "m_iPrimaryAmmoType");
+    if (ammotype >= 0)
+        SetEntProp(client, Prop_Send, "m_iAmmo", StringToInt(arg), _, ammotype);
+    return Plugin_Handled;
 }

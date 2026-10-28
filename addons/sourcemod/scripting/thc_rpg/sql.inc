@@ -175,7 +175,9 @@ InsertPlayer(client)
             ModuleMgr_ReadString(upgrade, ModuleData_ShortName, shortname, sizeof(shortname));
             Format(buffer,sizeof(buffer),"%s,%s_l",buffer,shortname,shortname);
         }
-        Format(buffer,sizeof(buffer),"%s) VALUES ('%s','%s','0','%d','1','%d','%s'",buffer,uniqueid,clientname,g_CoreConfigCache.CoreConfig_exp_start,g_CoreConfigCache.CoreConfig_credits_start,PROJECT_VERSION);
+        // INSERT ... SELECT ... WHERE NOT EXISTS: two resets close together queued two inserts of the same player
+        // (no unique key on ID), which left duplicate rows
+        Format(buffer,sizeof(buffer),"%s) SELECT '%s','%s','0','%d','1','%d','%s'",buffer,uniqueid,clientname,g_CoreConfigCache.CoreConfig_exp_start,g_CoreConfigCache.CoreConfig_credits_start,PROJECT_VERSION);
         SetStaticXP(client,0);
         SetStaticReqXP(client,g_CoreConfigCache.CoreConfig_exp_start);
         SetStaticLevel(client,1);
@@ -190,8 +192,8 @@ InsertPlayer(client)
             Format(buffer,sizeof(buffer),"%s,'0'",buffer);
             SetPlayerUpgradeLevel(client,upgrade,0);
         }
-        Format(buffer,sizeof(buffer),"%s)",buffer);
-        if(strlen(buffer)>=sizeof(buffer))
+        Format(buffer,sizeof(buffer),"%s FROM (SELECT 1) AS one WHERE NOT EXISTS (SELECT 1 FROM thc_rpg WHERE ID='%s')",buffer,uniqueid);
+        if(strlen(buffer)>=sizeof(buffer)-1)
             LogMgr_Print(g_moduleCore, LogType_Error, "InsertPlayer", "Player %s not added to database, Reason: string size limit exceeded", clientname);
         else
             SQL_TQuery(g_hSQL, InsertPlayerCallback, buffer, client, DBPrio_Normal);
