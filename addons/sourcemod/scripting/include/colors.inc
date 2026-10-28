@@ -14,7 +14,9 @@
 #define MAX_MESSAGE_LENGTH 250
 #define MAX_COLORS 6
 
+#if !defined SERVER_INDEX
 #define SERVER_INDEX 0
+#endif
 #define NO_INDEX -1
 #define NO_PLAYER -2
 

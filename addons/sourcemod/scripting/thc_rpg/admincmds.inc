@@ -271,14 +271,17 @@ public Action:AdminCmd_ResetPlayer(client,argc)
         decl String:givenplayer[64], String:authstring[64], String:playername[64];
         GetCmdArg(1,givenplayer,sizeof(givenplayer));
 
-        if(StrContains(givenplayer,"STEAM",false)>-1)
+        if(StrContains(givenplayer,"STEAM",false)>-1||StrContains(givenplayer,"[U:",false)>-1)
         {
             for(new i=1;i<=MaxClients;i++)
             {
                 if(IsValidPlayer(i))
                 {
-                    GetClientAuthString(i,authstring,sizeof(authstring));
-                    if(StrEqual(givenplayer,authstring,false))
+                    // STEAM_0:X:Y or [U:1:Z]
+                    decl String:authstring3[64];
+                    GetClientAuthId(i,AuthId_Steam2,authstring,sizeof(authstring));
+                    GetClientAuthId(i,AuthId_Steam3,authstring3,sizeof(authstring3));
+                    if(StrEqual(givenplayer,authstring,false)||StrEqual(givenplayer,authstring3,false))
                         ResetPlayer(i);
                 }
             }
@@ -462,7 +465,7 @@ public Handle_ResetDBItem(Handle:topmenu, TopMenuAction:action, TopMenuObject:ob
 *                           PLAYER SELECTION MENU HANDLERS                               *
 ******************************************************************************************/
 
-void:ShowPlayerSelectionMenu(client)
+ShowPlayerSelectionMenu(client)
 {
     new Handle:hPlayerSelectionMenu = INVALID_HANDLE;
 
@@ -506,7 +509,7 @@ public Handle_PlayerSelectionMenu(Handle:PlayerSelectionMenu, MenuAction:action,
 *                                    RPG MENU HANDLERS                                   *
 ******************************************************************************************/
 
-void:ShowPlayerMenu(client, target)
+ShowPlayerMenu(client, target)
 {
     decl String:item[128],String:starget[8];
 

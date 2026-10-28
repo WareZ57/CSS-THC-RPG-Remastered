@@ -975,6 +975,7 @@ stock BaseCmd_Register(CommandFor:who, const String:directions[][16], dircount, 
  */
 stock bool:BaseCmd_Unregister(CommandFor:who, const String:directions[][16], dircount, const String:subcommand[], const String:callback[] = "")
 {
+    #pragma unused callback
     // Get the handle of the kv we are going to modify.
     new Handle:kv = (who == CommandFor_Server) ? g_hServerSubCmds : g_hClientSubCmds;
     KvRewind(kv);

@@ -164,6 +164,7 @@ stock EventMgr_OnModuleRegister(Handle:adtModule)
  */
 stock EventMgr_OnPrintModuleInfo(client, Module:module)
 {
+    #pragma unused client
     decl String:registeredevents[512];
     registeredevents[0] = 0;
     

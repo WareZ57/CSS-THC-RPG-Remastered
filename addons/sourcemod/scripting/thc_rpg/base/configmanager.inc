@@ -163,16 +163,17 @@ stock ConfigMgr_OnModuleRegister(Handle:adtModule)
  */
 stock ConfigMgr_OnPrintModuleInfo(client, Module:module)
 {
-    decl String:configpaths[CM_MODULE_MAX_CONFIGS][CM_DATA_PATH];
-    ConfigMgr_ReadStrings(module, ConfigData_Path, configpaths, sizeof(configpaths[]));
-    
+    #pragma unused client
+    decl String:configpath[CM_DATA_PATH];
     new String:configpathlist[CM_MODULE_MAX_CONFIGS * CM_DATA_PATH];
     for (new configindex = 0; configindex < CM_MODULE_MAX_CONFIGS; configindex++)
     {
-        if (configpaths[configindex][0] == 0)
+        // (read one by one: passing a 2D string array here crashes the SourceMod 1.13 compiler)
+        ConfigMgr_ReadString(module, configindex, ConfigData_Path, configpath, sizeof(configpath));
+        if (configpath[0] == 0)
             continue;
         
-        Format(configpathlist, sizeof(configpathlist), "%s\n    %s", configpathlist, configpaths[configindex]);
+        Format(configpathlist, sizeof(configpathlist), "%s\n    %s", configpathlist, configpath);
     }
     
     // Print all the data stored in the module manager itself.
@@ -450,13 +451,13 @@ stock ConfigMgr_FindNextIndex(Module:module)
  */
 stock ConfigMgr_PathToIndex(Module:module, const String:configpath[])
 {
-    new String:configpaths[CM_MODULE_MAX_CONFIGS][CM_DATA_PATH];
-    ConfigMgr_ReadStrings(module, ConfigData_Path, configpaths, CM_DATA_PATH);
-    
     // Loop through each config path index.
-    for (new cpindex = 0; cpindex < sizeof(configpaths); cpindex++)
+    // (read one by one: passing a 2D string array here crashes the SourceMod 1.13 compiler)
+    decl String:path[CM_DATA_PATH];
+    for (new cpindex = 0; cpindex < CM_MODULE_MAX_CONFIGS; cpindex++)
     {
-        if (StrEqual(configpath, configpaths[cpindex], false))
+        ConfigMgr_ReadString(module, cpindex, ConfigData_Path, path, sizeof(path));
+        if (StrEqual(configpath, path, false))
             return cpindex;
     }
     

@@ -142,6 +142,7 @@ stock LogMgr_OnModuleRegister(Handle:adtModule)
  */
 stock LogMgr_OnPrintModuleInfo(client, Module:module)
 {
+    #pragma unused client
     // Translate a bool into a text phrase.
     decl String:strWhiteList[8];
     new bool:bWhiteList = LogMgr_IsModuleOnWhitelist(module);

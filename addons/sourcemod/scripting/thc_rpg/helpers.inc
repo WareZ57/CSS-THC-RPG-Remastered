@@ -31,35 +31,35 @@
 
 InitOffsets()
 {
-    g_iColorOffset=FindSendPropOffs("CAI_BaseNPC","m_clrRender");
+    g_iColorOffset=FindSendPropInfo("CAI_BaseNPC","m_clrRender");
     if(g_iColorOffset==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the Color offset - PLUGIN STOPPED");
 
-    g_iGetVelocityOffset_0=FindSendPropOffs("CBasePlayer","m_vecVelocity[0]");
+    g_iGetVelocityOffset_0=FindSendPropInfo("CBasePlayer","m_vecVelocity[0]");
     if(g_iGetVelocityOffset_0==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the GetVelocity_0 offset - PLUGIN STOPPED");
 
-    g_iGetVelocityOffset_1=FindSendPropOffs("CBasePlayer","m_vecVelocity[1]");
+    g_iGetVelocityOffset_1=FindSendPropInfo("CBasePlayer","m_vecVelocity[1]");
     if(g_iGetVelocityOffset_1==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the GetVelocity_1 offset - PLUGIN STOPPED");
 
-    g_iBaseVelocityOffset=FindSendPropOffs("CBasePlayer","m_vecBaseVelocity");
+    g_iBaseVelocityOffset=FindSendPropInfo("CBasePlayer","m_vecBaseVelocity");
     if(g_iBaseVelocityOffset==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the BaseVelocity offset - PLUGIN STOPPED");
 
-    g_iActiveWeaponOffset=FindSendPropOffs("CAI_BaseNPC", "m_hActiveWeapon");
+    g_iActiveWeaponOffset=FindSendPropInfo("CAI_BaseNPC", "m_hActiveWeapon");
     if(g_iActiveWeaponOffset==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the ActiveWeapon offset - PLUGIN STOPPED");
 
-    g_iWeaponClipOffset=FindSendPropOffs("CBaseCombatWeapon", "m_iClip1");
+    g_iWeaponClipOffset=FindSendPropInfo("CBaseCombatWeapon", "m_iClip1");
     if(g_iWeaponClipOffset==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the WeaponClip offset - PLUGIN STOPPED");
 
-    g_iArmorOffset=FindSendPropOffs("CCSPlayer","m_ArmorValue");
+    g_iArmorOffset=FindSendPropInfo("CCSPlayer","m_ArmorValue");
     if(g_iArmorOffset==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the Armor offset - PLUGIN STOPPED");
 
-    g_iAmmoOffset=FindSendPropOffs("CCSPlayer","m_iAmmo");
+    g_iAmmoOffset=FindSendPropInfo("CCSPlayer","m_iAmmo");
     if(g_iAmmoOffset==-1)
         LogMgr_Print(g_moduleCore, LogType_Fatal_Plugin, "InitOffsets", "PLUGIN STOPPED - Reason: could not find the Ammo offset - PLUGIN STOPPED");
 }
@@ -200,15 +200,19 @@ UniqueID(client, String:authid[], maxlen)
 {
     if(IsValidPlayer(client))
     {
-        new exists=GetClientAuthString(client,authid,maxlen);
+        // Bots are saved by name
+        if(IsFakeClient(client))
+        {
+            decl String:name[64];
+            GetClientName(client,name,sizeof(name));
+            Format(authid,maxlen,"BOT_%s",name);
+            return 1;
+        }
+        // STEAM_0:X:Y as in the databases of the time: the engine's own format (what GetClientAuthString
+        // returned) is now [U:1:...] on Counter-Strike: Source, which would lose every saved player
+        new exists=GetClientAuthId(client,AuthId_Steam2,authid,maxlen);
         if(exists)
         {
-            if(StrEqual(authid,"BOT",true))
-            {
-                decl String:name[64];
-                GetClientName(client,name,sizeof(name));
-                Format(authid,maxlen,"BOT_%s",name);
-            }
             if(StrEqual(authid,"STEAM_ID_LAN",true))
                 GetClientName(client,authid,maxlen);
             return 1;

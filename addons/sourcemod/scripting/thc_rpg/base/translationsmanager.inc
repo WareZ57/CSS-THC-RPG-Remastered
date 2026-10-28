@@ -122,6 +122,8 @@ TransMgr_OnPluginEnd()
  */
 stock TransMgr_OnPrintModuleInfo(client, Module:module)
 {
+    #pragma unused client
+    #pragma unused module
 }
 
 // **********************************************
