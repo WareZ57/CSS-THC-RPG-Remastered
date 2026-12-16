@@ -48,3 +48,11 @@ server (`srcds_run_64`) with SourceMod 1.13.0.7509 x64 (plugin built with 1.13.0
   FrostPistol speed 0.1, MirrorDamage hurts the shooter, Impulse 2.2 speed after a shot, RegenerateGrenade gives the
   grenades back, PoisonSmoke hurts the enemy, RegenerateArmor +10 in 5 s, RegenerateAmmo 3 to 18 in 7 s.
 - 4 minutes with 10 bots: XP, levels and upgrades bought, saved in SQLite; no SourceMod error, no crash.
+
+## Results (release zips, same game build and servers)
+
+`THC-RPG-CSS-SM1.12.zip` on the 32-bit server and `THC-RPG-CSS-SM1.13-x64.zip` on the 64-bit server, each unzipped
+as is into `cstrike`: the plugin loads, upgrades at their max level work as above (RegenerateAmmo 3 to 18), and in
+4 minutes with 10 bots XP, levels and upgrades are saved to THC RPG's own SQLite file (no database entry); no
+SourceMod error, no crash, no server restart. The zips alone, on a server with only Metamod:Source and SourceMod
+(official builds, no setting changed): see the release notes.

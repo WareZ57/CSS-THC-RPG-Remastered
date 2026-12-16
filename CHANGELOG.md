@@ -8,6 +8,8 @@ It has no game offset or signature of its own, and the SourceMod data it relies 
 - 32-bit server, SourceMod 1.12: works as before.
 - 64-bit server: works with Metamod:Source 1.12 and the 64-bit SourceMod 1.13 when built with the SourceMod 1.13
   compiler (README, "64-bit server"). Test results in [test/README.md](test/README.md).
+- First release packages, to unzip into `cstrike`: `THC-RPG-CSS-SM1.12.zip` (32-bit server, built with SourceMod
+  1.12) and `THC-RPG-CSS-SM1.13-x64.zip` (64-bit server, built with SourceMod 1.13). The README links to them.
 
 ## 0.8.3 for SourceMod 1.12 – 2026-10-28
 

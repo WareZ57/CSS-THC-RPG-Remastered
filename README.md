@@ -1,5 +1,8 @@
 # THC RPG (Total HardCore RPG) for SourceMod 1.12
 
+**Requires** Metamod:Source 1.12 and SourceMod: 1.12 or later on the 32-bit server, the 64-bit SourceMod 1.13 on the
+64-bit server.
+
 THC RPG 0.8.3 stable, the Counter-Strike: Source RPG mod by **ArsiRC** (2009-2011), updated for **SourceMod 1.12**
 and Counter-Strike: Source as of 2025. Players earn XP to level up and receive credits to buy 23 upgrades.
 
@@ -9,20 +12,25 @@ and several others found by testing every upgrade on a server. See [CHANGELOG.md
 
 ## Install
 
-1. Install [Metamod:Source](https://www.metamodsource.net/downloads.php?branch=stable) and
-   [SourceMod](https://www.sourcemod.net/downloads.php?branch=stable) 1.12 or later.
-2. Download `THC-RPG-CSS-SM1.12.zip` from the
-   [latest release](https://github.com/WareZ57/CSS-THC-RPG-Remastered/releases/latest), or build it:
-   `SPCOMP=/path/to/sourcemod-1.12/addons/sourcemod/scripting/spcomp64 tools/build.sh` (the package is in
-   `build/package`). Use the SourceMod **1.12** compiler: plugins built with 1.13 do not load on SourceMod 1.12.
-3. Drop its `addons` folder into the server's `cstrike` folder and restart.
+1. Install [Metamod:Source](https://www.metamodsource.net/downloads.php?branch=stable) 1.12 and
+   [SourceMod](https://www.sourcemod.net/downloads.php?branch=stable): 1.12 or later on the 32-bit server
+   (`srcds_run`), the 64-bit build of 1.13 on the 64-bit server (`srcds_run_64`).
+2. Download the zip of your server from the
+   [latest release](https://github.com/WareZ57/CSS-THC-RPG-Remastered/releases/latest): `THC-RPG-CSS-SM1.12.zip`
+   (32-bit server) or `THC-RPG-CSS-SM1.13-x64.zip` (64-bit server).
+3. Unzip it into the server's `cstrike` folder (it holds an `addons` folder) and restart. Nothing to edit: without a
+   database entry, THC RPG saves to its own SQLite file (see "Database").
+
+To build the package yourself: `SPCOMP=/path/to/sourcemod-1.12/addons/sourcemod/scripting/spcomp64 tools/build.sh`
+(the package is in `build/package`). Use the SourceMod **1.12** compiler for the 32-bit server: plugins built with
+1.13 do not load on SourceMod 1.12.
 
 ### 64-bit server
 
 Since the update of December 15, 2026, the Counter-Strike: Source dedicated server comes with Valve's 64-bit launcher
-(`srcds_run_64`). THC RPG runs on it unchanged with Metamod:Source 1.12 and the 64-bit SourceMod 1.13: build the
-plugin with the SourceMod **1.13** compiler
-(`SPCOMP=/path/to/sourcemod-1.13/addons/sourcemod/scripting/spcomp64 tools/build.sh`), then install it the same way.
+(`srcds_run_64`). THC RPG runs on it unchanged with Metamod:Source 1.12 and the 64-bit SourceMod 1.13, with the
+plugin built by the SourceMod **1.13** compiler: that is `THC-RPG-CSS-SM1.13-x64.zip`, or build it with
+`SPCOMP=/path/to/sourcemod-1.13/addons/sourcemod/scripting/spcomp64 tools/build.sh`.
 Tested on the game build of that update with SourceMod 1.13.0.7509, see [test/README.md](test/README.md).
 
 ### Database
