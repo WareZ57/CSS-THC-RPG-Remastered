@@ -37,3 +37,14 @@ the shooter's health is read one hit later, since some upgrades act after a dela
 - Gravity and alpha back to normal after a reset; no credits taken at max level.
 - XP: a level 1 bot killing a level 400 bot reaches level 6 (5 levels) instead of 21.
 - Save and load in SQLite (bots by name), 8 minutes with 10 bots buying upgrades: no error.
+
+## Results (CS:S build 11345315, update of December 15, 2026)
+
+Metamod:Source 1.12.0-dev+1231, 32-bit server with SourceMod 1.12.0.7266 (plugin built with 1.12.0.7266) and 64-bit
+server (`srcds_run_64`) with SourceMod 1.13.0.7509 x64 (plugin built with 1.13.0.7509). Same results on both:
+
+- Every upgrade at its max level on both bots at once (Medic not checked): Health+ 190 HP, Speed+, Gravity- 0.5,
+  Stealth alpha 75, Vampire heals the shooter, Damage+, BouncyBullets pushes, FireNade and FirePistol set on fire,
+  FrostPistol speed 0.1, MirrorDamage hurts the shooter, Impulse 2.2 speed after a shot, RegenerateGrenade gives the
+  grenades back, PoisonSmoke hurts the enemy, RegenerateArmor +10 in 5 s, RegenerateAmmo 3 to 18 in 7 s.
+- 4 minutes with 10 bots: XP, levels and upgrades bought, saved in SQLite; no SourceMod error, no crash.

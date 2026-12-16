@@ -17,6 +17,14 @@ and several others found by testing every upgrade on a server. See [CHANGELOG.md
    `build/package`). Use the SourceMod **1.12** compiler: plugins built with 1.13 do not load on SourceMod 1.12.
 3. Drop its `addons` folder into the server's `cstrike` folder and restart.
 
+### 64-bit server
+
+Since the update of December 15, 2026, the Counter-Strike: Source dedicated server comes with Valve's 64-bit launcher
+(`srcds_run_64`). THC RPG runs on it unchanged with Metamod:Source 1.12 and the 64-bit SourceMod 1.13: build the
+plugin with the SourceMod **1.13** compiler
+(`SPCOMP=/path/to/sourcemod-1.13/addons/sourcemod/scripting/spcomp64 tools/build.sh`), then install it the same way.
+Tested on the game build of that update with SourceMod 1.13.0.7509, see [test/README.md](test/README.md).
+
 ### Database
 
 THC RPG uses the `thc_rpg` entry of `addons/sourcemod/configs/databases.cfg` if there is one (MySQL or SQLite):

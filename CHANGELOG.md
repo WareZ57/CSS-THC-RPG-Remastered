@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.3 for SourceMod 1.12 – 2026-12-16
+
+Checked with the Counter-Strike: Source update of December 15, 2026 (game build 11345315); the plugin is unchanged.
+It has no game offset or signature of its own, and the SourceMod data it relies on still matches the new build.
+
+- 32-bit server, SourceMod 1.12: works as before.
+- 64-bit server: works with Metamod:Source 1.12 and the 64-bit SourceMod 1.13 when built with the SourceMod 1.13
+  compiler (README, "64-bit server"). Test results in [test/README.md](test/README.md).
+
 ## 0.8.3 for SourceMod 1.12 – 2026-10-28
 
 THC RPG 0.8.3 stable (2011) updated for SourceMod 1.12 (and 1.13 dev) and Counter-Strike: Source as of 2025. Every
